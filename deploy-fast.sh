@@ -60,7 +60,7 @@ unset GITHUB_USER GITHUB_TOKEN
 
 # Instalar dependências e buildar
 echo "🏗️ Construindo aplicação..."
-npm ci --only=production
+npm ci
 npm run build
 
 # Criar arquivo .env básico

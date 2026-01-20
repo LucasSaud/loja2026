@@ -44,6 +44,33 @@ check_root() {
     fi
 }
 
+cleanup_previous_install() {
+    log "Limpando instalação anterior (se existir)..."
+    
+    # Parar serviços em execução
+    pm2 delete $PM2_APP_NAME 2>/dev/null || true
+    systemctl stop nginx 2>/dev/null || true
+    
+    # Remover diretórios de instalação anteriores
+    rm -rf $APP_DIR
+    rm -f /etc/nginx/sites-available/$APP_NAME
+    rm -f /etc/nginx/sites-enabled/$APP_NAME
+    
+    # Remover certificados SSL antigos
+    certbot delete --cert-name $DOMAIN 2>/dev/null || true
+    
+    # Limpar PM2
+    sudo -u www-data pm2 delete $PM2_APP_NAME 2>/dev/null || true
+    
+    # Remover arquivos temporários
+    rm -rf /tmp/loja2026_* 2>/dev/null || true
+    
+    # Recarregar daemon do Nginx
+    systemctl daemon-reload 2>/dev/null || true
+    
+    success "Limpeza concluída"
+}
+
 update_system() {
     log "Atualizando sistema..."
     apt update && apt upgrade -y
@@ -159,7 +186,7 @@ install_app_dependencies() {
     cd $APP_DIR
     
     # Instalar dependências do Node.js
-    npm ci --only=production
+    npm ci
     
     # Build da aplicação
     npm run build
@@ -243,10 +270,49 @@ EOF
     success "PM2 configurado"
 }
 
-configure_nginx() {
-    log "Configurando Nginx..."
+configure_nginx_temp() {
+    log "Configurando Nginx temporário (HTTP apenas)..."
     
-    # Criar arquivo de configuração do site
+    # Criar configuração HTTP temporária para obter certificado
+    cat > /etc/nginx/sites-available/$APP_NAME << EOF
+server {
+    listen 80;
+    server_name $DOMAIN;
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_cache_bypass \$http_upgrade;
+    }
+    
+    # Logs
+    access_log /var/log/nginx/${APP_NAME}_access.log;
+    error_log /var/log/nginx/${APP_NAME}_error.log;
+}
+EOF
+    
+    # Habilitar site
+    ln -sf /etc/nginx/sites-available/$APP_NAME /etc/nginx/sites-enabled/
+    
+    # Testar configuração do Nginx
+    nginx -t
+    
+    # Reiniciar Nginx
+    systemctl restart nginx
+    
+    success "Nginx temporário configurado"
+}
+
+configure_nginx() {
+    log "Configurando Nginx com SSL..."
+    
+    # Criar arquivo de configuração do site com SSL
     cat > /etc/nginx/sites-available/$APP_NAME << EOF
 server {
     listen 80;
@@ -302,16 +368,13 @@ server {
 }
 EOF
     
-    # Habilitar site
-    ln -sf /etc/nginx/sites-available/$APP_NAME /etc/nginx/sites-enabled/
-    
     # Testar configuração do Nginx
     nginx -t
     
     # Reiniciar Nginx
     systemctl restart nginx
     
-    success "Nginx configurado"
+    success "Nginx com SSL configurado"
 }
 
 setup_ssl() {
@@ -388,6 +451,7 @@ main() {
     log "Domínio: $DOMAIN"
     
     check_root
+    cleanup_previous_install
     update_system
     install_dependencies
     install_nodejs
@@ -396,8 +460,11 @@ main() {
     install_app_dependencies
     setup_environment
     configure_pm2
-    configure_nginx
+    # Configurar Nginx temporário (HTTP apenas) para obter certificado
+    configure_nginx_temp
     setup_ssl
+    # Reconfigurar Nginx com SSL
+    configure_nginx
     setup_monitoring
     final_setup
 }
