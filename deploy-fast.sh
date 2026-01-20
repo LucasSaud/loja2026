@@ -23,9 +23,9 @@ apt update && apt upgrade -y
 echo "📦 Instalando dependências..."
 apt install -y curl git nginx certbot python3-certbot-nginx ufw
 
-# Instalar Node.js 18
+# Instalar Node.js 20
 echo "🔧 Instalando Node.js..."
-curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
+curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
 apt install -y nodejs
 npm install -g pm2
 

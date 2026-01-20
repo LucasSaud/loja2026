@@ -7,10 +7,12 @@ Script automatizado para implantar o sistema de gestão empresarial Loja2026 em 
 ### 1. Preparação da VM
 
 Certifique-se que sua VM Ubuntu 20.04 tem:
-- Mínimo 2GB RAM
+- Mínimo 2GB RAM (recomendado 4GB)
 - 20GB espaço em disco
 - IP fixo ou domínio configurado
 - Portas 80 e 443 liberadas
+
+**Versão do Node.js**: O script instala automaticamente o Node.js 20.x (LTS), que é a versão recomendada e compatível com todas as dependências do projeto.
 
 ### 2. Configuração do Domínio
 

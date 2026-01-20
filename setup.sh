@@ -17,7 +17,7 @@ NC='\033[0m' # No Color
 DOMAIN="landpag.flowinzap.com.br"
 APP_NAME="loja2026"
 APP_DIR="/var/www/$APP_NAME"
-NODE_VERSION="18"
+NODE_VERSION="20"
 PM2_APP_NAME="loja2026-app"
 
 # Funções utilitárias
