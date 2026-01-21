@@ -121,8 +121,8 @@ const mockProducts: Product[] = [
 
 
 const mockCustomers: Customer[] = [
-  { id: '1', firstName: 'João', lastName: 'Silva', email: 'joao.silva@email.com', phoneNumber: '11999998888', address: 'Rua A, 123, São Paulo - SP', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-  { id: '2', firstName: 'Maria', lastName: 'Santos', email: 'maria.santos@email.com', phoneNumber: '21988887777', address: 'Av B, 456, Rio de Janeiro - RJ', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  { id: '1', firstName: 'João', lastName: 'Silva', email: 'joao.silva@email.com', phoneNumber: '11999998888', address: 'Rua A, 123, São Paulo - SP', cpf: '12345678909', birthDate: '1990-05-15', sex: 'Masculino', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+  { id: '2', firstName: 'Maria', lastName: 'Santos', email: 'maria.santos@email.com', phoneNumber: '21988887777', address: 'Av B, 456, Rio de Janeiro - RJ', cpf: '98765432100', birthDate: '1985-10-20', sex: 'Feminino', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
   { id: 'default', firstName: 'Consumidor', lastName: 'Final', email: 'consumidor@final.com', phoneNumber: '', address: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
 ];
 
@@ -310,8 +310,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }
 
   const confirmPayment = (saleId: string) => {
-    setSales(prevSales => 
-        prevSales.map(sale => 
+    setSales((prevSales: Sale[]) => 
+        prevSales.map((sale: Sale) => 
             sale.id === saleId ? { ...sale, status: 'Pago' } : sale
         )
     );

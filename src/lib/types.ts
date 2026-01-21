@@ -32,6 +32,9 @@ export type Customer = {
   email: string;
   phoneNumber?: string;
   address?: string;
+  cpf?: string;
+  birthDate?: string;
+  sex?: 'Masculino' | 'Feminino' | 'Outro';
   createdAt: string;
   updatedAt: string;
 };
