@@ -15,9 +15,11 @@ function MainLayoutContent({ children }: { children: ReactNode }) {
       <Sidebar>
         <AppSidebar />
       </Sidebar>
-      <SidebarInset className="p-4 md:p-6 lg:p-8">
-        {state === 'collapsed' && !isMobile && (
-          <div className="absolute top-4 left-4 z-10">
+      <SidebarInset className="p-4 pt-16 md:p-6 md:pt-20 lg:p-8 lg:pt-24">
+        {!isMobile && (
+          <div 
+            className="fixed top-4 z-50 transition-all duration-200 ease-linear group-data-[collapsible=offcanvas]:left-0 group-data-[state=expanded]:left-[16rem] group-data-[state=collapsed]:left-[3rem]"
+          >
             <SidebarTrigger className="md:flex" />
           </div>
         )}
