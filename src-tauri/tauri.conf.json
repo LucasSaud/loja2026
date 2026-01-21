@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json.schemastore.org/tauri-config.json",
+  "productName": "Loja2026 PDV",
+  "productNameShort": "PDV2026",
+  "version": "1.0.0",
+  "description": "Sistema completo de ponto de venda para lojas de moda",
+  "mainBinaryName": "loja2026-pdv",
+  "identifier": "com.loja2026.pdv",
+  "build": {
+    "beforeBuildCommand": "",
+    "beforeDevCommand": "",
+    "devUrl": "http://localhost:9002",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "security": {
+      "csp": null
+    },
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "fullscreen": false,
+        "resizable": true,
+        "title": "Loja2026 PDV",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 1200,
+        "minHeight": 700
+      }
+    ],
+    "macOS": [
+      {
+        "fullscreen": false,
+        "resizable": true,
+        "title": "Loja2026 PDV",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 1200,
+        "minHeight": 700,
+        "titleBarStyle": "visible"
+      }
+    ],
+    "linux": [
+      {
+        "fullscreen": false,
+        "resizable": true,
+        "title": "Loja2026 PDV",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 1200,
+        "minHeight": 700
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "identifier": "com.loja2026.pdv",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "resources": [
+      "loja2026.db"
+    ]
+  },
+  "plugins": [
+    {
+      "identifier": "database",
+      "commands": {
+        "backup": "Create database backup",
+        "restore": "Restore database from backup",
+        "migrate": "Migrate from localStorage to SQLite",
+        "seed": "Seed initial data"
+      }
+    }
+  ],
+  "tauri": {
+    "allowlist": {
+      "all": true,
+      "fs": {
+        "scope": [
+          "$RESOURCE_DIR/loja2026.db"
+        ]
+      }
+    },
+    "systemTray": {
+      "iconPath": "icons/32x32.png",
+      "iconAsTemplate": true,
+      "menuOnLeftClick": false
+    }
+  }
+}
