@@ -552,16 +552,16 @@ export default function PdvPage() {
               <Button
                 size="sm"
                 className="bg-blue-500 text-white"
-                onClick={() =>
-                  showInfoToast('Instruções', 'Função não implementada.')
-                }
+                onClick={() => setIsInstructionsModalOpen(true)}
               >
                 INSTRUÇÕES
               </Button>
-               <Button size="sm" className="bg-blue-500 text-white" asChild>
-                  <a href="/calculadora" target="_blank" rel="noopener noreferrer">
-                    CALCULADORA - F12
-                  </a>
+               <Button 
+                 size="sm" 
+                 className="bg-blue-500 text-white"
+                 onClick={() => setIsCalculatorModalOpen(true)}
+               >
+                  CALCULADORA - F12
                 </Button>
             </div>
           </div>
