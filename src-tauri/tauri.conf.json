@@ -1,32 +1,48 @@
 {
   "$schema": "https://json.schemastore.org/tauri-config.json",
+  "productName": "Loja2026 PDV",
   "version": "1.0.0",
-  "product": {
-    "productName": "Loja2026 PDV",
-    "version": "1.0.0"
+  "identifier": "com.loja2026.pdv",
+  "build": {
+    "beforeBuildCommand": "npm run build",
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:9002",
+    "frontendDist": "../.next"
   },
-  "tauri": {
-    "allowlist": {
-      "all": true,
-      "fs": {
-        "scope": [
-          "$RESOURCE_DIR/loja2026.db"
-        ]
+  "app": {
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "title": "Loja2026 PDV",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false
       }
-    },
-    "bundle": {
-      "active": true,
-      "identifier": "com.loja2026.pdv",
-      "icon": [
-        "icons/32x32.png",
-        "icons/128x128.png",
-        "icons/128x128@2x.png",
-        "icons/icon.icns"
-      ],
-      "resources": [
-        "loja2026.db"
-      ]
-    },
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "resources": [
+      "loja2026.db"
+    ],
     "targets": "all"
+  },
+  "plugins": {
+    "fs": {
+      "scope": [
+        "$RESOURCE_DIR/loja2026.db"
+      ]
+    }
   }
 }

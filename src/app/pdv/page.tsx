@@ -32,7 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Calculator, Keyboard, MousePointer, DollarSign, Package, User, CreditCard, X } from 'lucide-react';
+import { Calculator, Keyboard, MousePointer, DollarSign, Package, User, CreditCard, X, Search, ShoppingCart, Loader2, CheckCircle } from 'lucide-react';
 import { CalculatorModal } from './components/calculator-modal';
 import { InstructionsModal } from './components/instructions-modal';
 
@@ -72,39 +72,65 @@ export default function PdvPage() {
   const [saleType, setSaleType] = useState<'prazo' | 'parcelado'>('prazo');
   const [isInstructionsModalOpen, setIsInstructionsModalOpen] = useState(false);
   const [isCalculatorModalOpen, setIsCalculatorModalOpen] = useState(false);
+  const [isSearchingProduct, setIsSearchingProduct] = useState(false);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
 
   const filteredProducts = useMemo(() => {
     if (searchTerm && allProductsData) {
-      return allProductsData.filter(
+      setIsSearchingProduct(true);
+      const filtered = allProductsData.filter(
         (product) =>
           product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
           (product.sku && product.sku.toLowerCase().includes(searchTerm.toLowerCase()))
       );
+      setIsSearchingProduct(false);
+      return filtered;
     }
     return [];
   }, [searchTerm, allProductsData]);
 
-  const handleAddItemToCart = (product: Product) => {
+  const handleAddItemToCart = async (product: Product) => {
     if (!product) return;
 
-    const existingItem = cartItems.find((item) => item.product.id === product.id);
+    setIsAddingToCart(true);
+    
+    try {
+      // Simulate processing time for better UX
+      await new Promise(resolve => setTimeout(resolve, 300));
 
-    if (existingItem) {
-      setCartItems(
-        cartItems.map((item) =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
-        )
-      );
-    } else {
-      setCartItems([...cartItems, { product, quantity, unit, discount: 0 }]);
+      const existingItem = cartItems.find((item) => item.product.id === product.id);
+
+      if (existingItem) {
+        setCartItems(
+          cartItems.map((item) =>
+            item.product.id === product.id
+              ? { ...item, quantity: item.quantity + quantity }
+              : item
+          )
+        );
+      } else {
+        setCartItems([...cartItems, { product, quantity, unit, discount: 0 }]);
+      }
+      
+      setLastAction(`✓ Adicionado: ${quantity}x ${product.name}`);
+      setSearchTerm('');
+      setSelectedItem(null);
+      setQuantity(1);
+      setUnit('UN');
+      
+      toast({
+        title: 'Produto Adicionado',
+        description: `${product.name} adicionado ao carrinho.`,
+      });
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Erro ao Adicionar',
+        description: 'Não foi possível adicionar o produto ao carrinho.',
+      });
+    } finally {
+      setIsAddingToCart(false);
     }
-    setLastAction(`Adicionado: ${quantity}x ${product.name}`);
-    setSearchTerm('');
-    setSelectedItem(null);
-    setQuantity(1);
-    setUnit('UN');
   };
 
   const handleSelectSearchedItem = (product: Product) => {
@@ -113,6 +139,7 @@ export default function PdvPage() {
     if (product.size) {
       setUnit(product.size);
     }
+    setLastAction(`Produto selecionado: ${product.name}`);
     document.getElementById('item-search')?.focus();
   };
 
@@ -414,18 +441,26 @@ export default function PdvPage() {
             <Label htmlFor="item-search">
               F6 - DESCRIÇÃO/CÓDIGO ITEM OU CÓDIGO DE BARRAS
             </Label>
-            <Input
-              id="item-search"
-              className="flex-1 bg-white text-black"
-              placeholder="Digite para buscar um produto..."
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setSelectedItem(null);
-              }}
-              onKeyDown={handleSearchKeyDown}
-              autoComplete="off"
-            />
+            <div className="relative flex-1">
+              <Input
+                id="item-search"
+                className="flex-1 bg-white text-black pr-10"
+                placeholder="Digite para buscar um produto..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setSelectedItem(null);
+                }}
+                onKeyDown={handleSearchKeyDown}
+                autoComplete="off"
+              />
+              {isSearchingProduct && (
+                <Loader2 className="absolute right-2 top-1/2 transform -translate-y-1/2 h-4 w-4 animate-spin text-blue-600" />
+              )}
+              {!isSearchingProduct && searchTerm && filteredProducts.length > 0 && (
+                <Search className="absolute right-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-green-600" />
+              )}
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Label htmlFor="quantity">QUANTIDADE</Label>
@@ -458,14 +493,28 @@ export default function PdvPage() {
             </Select>
           </div>
           {filteredProducts.length > 0 && (
-            <div className="absolute top-full left-0 z-10 w-1/2 bg-white border rounded-md shadow-lg mt-1">
+            <div className="absolute top-full left-0 z-10 w-1/2 bg-white border rounded-md shadow-lg mt-1 max-h-64 overflow-y-auto">
               {filteredProducts.map((product) => (
                 <div
                   key={product.id}
-                  className="p-2 hover:bg-gray-200 cursor-pointer text-black"
+                  className="p-3 hover:bg-blue-50 cursor-pointer text-black border-b border-gray-100 transition-colors duration-150 flex items-center justify-between group"
                   onClick={() => handleSelectSearchedItem(product)}
                 >
-                  ({product.sku}) {product.name} - {formatCurrency(product.salePrice)}
+                  <div className="flex items-center gap-2">
+                    <Package className="h-4 w-4 text-blue-600" />
+                    <div>
+                      <span className="font-medium">{product.name}</span>
+                      <div className="text-xs text-gray-500">
+                        SKU: {product.sku} | Estoque: {product.stock || 'N/A'}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold text-green-600">{formatCurrency(product.salePrice)}</div>
+                    <div className="text-xs text-gray-400">
+                        {product.category && `• ${product.category}`}
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
@@ -499,24 +548,43 @@ export default function PdvPage() {
                   <span className="text-right">VL ITEM</span>
                 </div>
               <ScrollArea className="h-[calc(100vh_-_450px)]">
-                {cartItems.map((item, index) => (
-                  <div key={item.product.id} className="py-1 border-b border-dashed border-gray-200">
-                    <div className="grid grid-cols-[auto_auto_1fr_auto] gap-x-2">
-                        <span>{(index + 1).toString().padStart(3, '0')}</span>
-                        <span>{item.product.sku}</span>
-                        <span className="truncate">{item.product.name}</span>
-                        <span className="text-right">{formatCurrency(item.product.salePrice * item.quantity - item.discount)}</span>
-                    </div>
-                    <div className="grid grid-cols-[1fr_auto] gap-x-2">
-                      <span className="pl-16">{item.quantity}{item.unit} X {formatCurrency(item.product.salePrice)}</span>
-                      <span className="text-right font-bold">SUBTOTAL R$ {formatCurrency(item.product.salePrice * item.quantity - item.discount)}</span>
-                    </div>
+                {cartItems.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-32 text-gray-500">
+                    <ShoppingCart className="h-12 w-12 mb-2" />
+                    <p className="text-sm">Carrinho vazio</p>
+                    <p className="text-xs">Adicione produtos para iniciar a venda</p>
                   </div>
-                ))}
+                ) : (
+                  cartItems.map((item, index) => (
+                    <div key={item.product.id} className="py-2 border-b border-dashed border-gray-200 hover:bg-yellow-50 transition-colors duration-150">
+                      <div className="grid grid-cols-[auto_auto_1fr_auto] gap-x-2 items-center">
+                          <span className="font-mono text-xs bg-blue-100 px-1 rounded">{(index + 1).toString().padStart(3, '0')}</span>
+                          <span className="font-mono text-xs text-gray-600">{item.product.sku}</span>
+                          <span className="truncate font-medium">{item.product.name}</span>
+                          <span className="text-right font-bold">{formatCurrency(item.product.salePrice * item.quantity - item.discount)}</span>
+                      </div>
+                      <div className="grid grid-cols-[1fr_auto] gap-x-2 mt-1">
+                        <span className="pl-16 text-xs text-gray-600">
+                          {item.quantity}{item.unit} X {formatCurrency(item.product.salePrice)}
+                        </span>
+                        <span className="text-right font-bold text-green-600 text-sm">
+                          SUBTOTAL {formatCurrency(item.product.salePrice * item.quantity - item.discount)}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
               </ScrollArea>
             </div>
-            <div className="bg-blue-800 p-2 text-center font-bold text-white">
-              <p>{lastAction}</p>
+            <div className={`p-2 text-center font-bold transition-all duration-300 ${
+              lastAction.includes('✓') ? 'bg-green-600 text-white' : 
+              lastAction.includes('cancel') || lastAction.includes('erro') ? 'bg-red-600 text-white' : 
+              'bg-blue-800 text-white'
+            }`}>
+              <div className="flex items-center justify-center gap-2">
+                {isAddingToCart && <Loader2 className="h-4 w-4 animate-spin" />}
+                <p>{lastAction}</p>
+              </div>
             </div>
             <div className="flex justify-between bg-blue-700 p-2 text-white">
               <span>
@@ -568,76 +636,126 @@ export default function PdvPage() {
 
           {/* Middle Panel - Totals */}
           <div className="flex w-1/4 flex-col justify-between bg-blue-700 p-4 text-white">
-            <div className="space-y-4">
+            <div className="space-y-3">
               <InfoBox
                 label="VALOR UNITÁRIO:"
-                value={formatCurrency(selectedItem?.salePrice)}
+                value={formatCurrency(selectedItem?.salePrice || 0)}
               />
-              <InfoBox label="QUANTIDADE:" value={`${quantity} ${unit}`} />
+              <InfoBox 
+                label="QUANTIDADE:" 
+                value={`${isAddingToCart ? '...' : quantity} ${unit}`} 
+              />
               <InfoBox
-                label="SUBTOTAL:"
+                label="SUBTOTAL ITEM:"
                 value={formatCurrency(
                   selectedItem ? selectedItem.salePrice * quantity : 0
                 )}
               />
               <InfoBox
-                label="CÓDIGO DE BARRAS:"
-                value={selectedItem?.sku || 'N/A'}
+                label="CÓDIGO BARRAS:"
+                value={selectedItem?.sku || '---'}
                 smallText
               />
               <InfoBox
-                label="CÓDIGO DE CADASTRO:"
-                value={selectedItem?.id || 'N/A'}
+                label="CÓDIGO CADASTRO:"
+                value={selectedItem?.id?.slice(-8) || '---'}
                 smallText
               />
+              {selectedItem && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-2 text-center">
+                  <CheckCircle className="h-4 w-4 text-green-500 mx-auto mb-1" />
+                  <p className="text-xs text-blue-700 font-medium">Produto Selecionado</p>
+                </div>
+              )}
             </div>
             <div className="mt-4">
-              <Card className="bg-blue-800 text-white">
-                <CardHeader className="p-2 text-center">
-                  <CardTitle className="text-lg">VALOR TOTAL DA VENDA</CardTitle>
+              <Card className={`${cartItems.length > 0 ? 'bg-gradient-to-br from-blue-600 to-blue-800' : 'bg-gray-400'} text-white transition-all duration-300`}>
+                <CardHeader className="p-3 text-center">
+                  <CardTitle className="text-lg flex items-center justify-center gap-2">
+                    <ShoppingCart className="h-5 w-5" />
+                    VALOR TOTAL DA VENDA
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="text-center">
-                  <p className="text-5xl font-bold">
+                <CardContent className="text-center pb-3">
+                  <p className="text-4xl font-bold">
                     {formatCurrency(subtotal)}
                   </p>
+                  {cartItems.length > 0 && (
+                    <p className="text-xs mt-1 text-blue-100">
+                      {cartItems.length} {cartItems.length === 1 ? 'item' : 'itens'}
+                    </p>
+                  )}
                 </CardContent>
               </Card>
+              
+              {cartItems.length === 0 && (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-center mt-3">
+                  <p className="text-xs text-yellow-700">
+                    <Search className="h-3 w-3 inline mr-1" />
+                    Busque produtos para adicionar ao carrinho
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
           {/* Right Panel - Actions */}
           <div className="flex w-1/4 flex-col justify-between bg-slate-200 p-4">
             <div>
-              <div className="mb-2 rounded-md border border-blue-800 bg-white p-2">
-                <p className="font-bold text-blue-800">
+              <div className="mb-2 rounded-md border-2 border-blue-600 bg-gradient-to-r from-blue-50 to-white p-3 shadow-sm">
+                <p className="font-bold text-blue-800 flex items-center gap-2">
+                  <Package className="h-4 w-4" />
                   PDV FASHION STORE
                 </p>
-                <Input
-                  className="mt-1"
-                  placeholder="Vendedor(a)"
-                  value={`${authenticatedEmployee.firstName} ${authenticatedEmployee.lastName}`}
-                  readOnly
-                />
+              <Input
+                className="mt-1 bg-green-50 border-green-300"
+                placeholder="Vendedor(a)"
+                value={`${authenticatedEmployee.firstName} ${authenticatedEmployee.lastName}`}
+                readOnly
+              />
               </div>
               <div className="space-y-2">
-                <ActionButton onClick={() => handleSimplePayment('Dinheiro')}>
+                <ActionButton 
+                  onClick={() => handleSimplePayment('Dinheiro')}
+                  disabled={cartItems.length === 0}
+                  variant="primary"
+                >
+                  <DollarSign className="mr-2 h-4 w-4" />
                   PAGAR COM DINHEIRO - F1
                 </ActionButton>
-                <ActionButton onClick={cancelSale}>
+                <ActionButton 
+                  onClick={cancelSale}
+                  disabled={cartItems.length === 0}
+                  variant="danger"
+                >
+                  <X className="mr-2 h-4 w-4" />
                   CANCELAR VENDA - F2
                 </ActionButton>
-                 <ActionButton onClick={() => handleSimplePayment('PIX')}>
+                 <ActionButton 
+                  onClick={() => handleSimplePayment('PIX')}
+                  disabled={cartItems.length === 0}
+                  variant="secondary"
+                >
+                  <CreditCard className="mr-2 h-4 w-4" />
                   PAGAR COM PIX - F3
                 </ActionButton>
-                <ActionButton onClick={() => handleOpenFinalizeDialog('prazo')}>
+                <ActionButton 
+                  onClick={() => handleOpenFinalizeDialog('prazo')}
+                  disabled={cartItems.length === 0}
+                  variant="primary"
+                >
+                  <User className="mr-2 h-4 w-4" />
                   VENDER A PRAZO - F4
                 </ActionButton>
                 <ActionButton
                   onClick={() => handleOpenFinalizeDialog('parcelado')}
+                  disabled={cartItems.length === 0}
+                  variant="primary"
                 >
+                  <Package className="mr-2 h-4 w-4" />
                   VENDER PARCELADO - F5
                 </ActionButton>
-                <ActionButton onClick={handleLogout}>
+                <ActionButton onClick={handleLogout} variant="danger">
                   SAIR DO P.D.V - ESC
                 </ActionButton>
               </div>
@@ -714,14 +832,26 @@ function InfoBox({
 function ActionButton({
   children,
   onClick,
+  disabled = false,
+  variant = 'primary',
 }: {
   children: React.ReactNode;
   onClick?: () => void;
+  disabled?: boolean;
+  variant?: 'primary' | 'secondary' | 'danger';
 }) {
+  const baseClasses = "w-full justify-center py-3 text-base text-white transition-all duration-200";
+  const variantClasses = {
+    primary: "bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400",
+    secondary: "bg-green-600 hover:bg-green-700 disabled:bg-gray-400", 
+    danger: "bg-red-600 hover:bg-red-700 disabled:bg-gray-400"
+  };
+  
   return (
     <Button
-      className="w-full justify-center bg-blue-600 py-3 text-base text-white hover:bg-blue-700"
+      className={`${baseClasses} ${variantClasses[variant]}`}
       onClick={onClick}
+      disabled={disabled}
     >
       {children}
     </Button>

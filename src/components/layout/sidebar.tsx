@@ -30,6 +30,7 @@ import { useData } from '@/lib/data';
 
 const menuItems = [
   { href: '/', label: 'Início', icon: Home },
+  { href: '/migration', label: 'Migração', icon: Truck },
   { href: '/pdv', label: 'PDV', icon: Store },
   { href: '/vendas', label: 'Vendas', icon: Receipt },
   { href: '/produtos', label: 'Produtos', icon: Shirt },
