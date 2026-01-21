@@ -5,13 +5,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [
     'https://9000-firebase-studio-1761249485726.cluster-j6d3cbsvdbe5uxnhqrfzzeyj7i.cloudworkstations.dev',
   ],
-  // Otimizações para produção
-  experimental: {
-    optimizeCss: true,
-  },
   // Configurações de performance
   reactStrictMode: true,
-  swcMinify: true,
   // Otimizações de build
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
