@@ -310,11 +310,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }
 
   const confirmPayment = (saleId: string) => {
-    setSales((prevSales: Sale[]) => 
-        prevSales.map((sale: Sale) => 
-            sale.id === saleId ? { ...sale, status: 'Pago' } : sale
-        )
+    const updatedSales = sales.map((sale: Sale) => 
+      sale.id === saleId ? { ...sale, status: 'Pago' as const } : sale
     );
+    setSales(updatedSales);
   };
 
   const getProductById = (productId: string) => {

@@ -25,6 +25,14 @@ import { EmployeeLoginDialog } from './components/employee-login-dialog';
 import { useData } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CashPaymentDialog } from './components/cash-payment-dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Calculator, Keyboard, MousePointer, DollarSign, Package, User, CreditCard, X } from 'lucide-react';
 
 type CartItem = {
   product: Product;

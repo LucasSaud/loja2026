@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useState, useEffect } from 'react';
 import {
   SidebarHeader,
   SidebarContent,
@@ -8,6 +9,7 @@ import {
   SidebarMenuButton,
   SidebarTrigger,
   SidebarFooter,
+  useSidebar,
 } from '@/components/ui/sidebar';
 import {
   Home,
@@ -24,9 +26,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useSidebar } from '@/components/ui/sidebar';
 import { useData } from '@/lib/data';
-import { ThemeToggleButton } from '@/components/theme-toggle-button';
 
 const menuItems = [
   { href: '/', label: 'Início', icon: Home },
@@ -42,10 +42,21 @@ const menuItems = [
   { href: '/configuracoes', label: 'Configurações', icon: Settings },
 ];
 
+function useNoSSR() {
+  const [isClient, setIsClient] = useState(false);
+  
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
+  return isClient;
+}
+
 export function AppSidebar() {
   const pathname = usePathname();
   const { state } = useSidebar();
   const { config } = useData();
+  const isClient = useNoSSR();
 
   const isPdvPage = pathname === '/pdv';
 
@@ -62,7 +73,7 @@ export function AppSidebar() {
           </div>
           {state === 'expanded' && (
             <h1 className="text-xl font-semibold font-headline truncate">
-              {config.storeName || 'Fashion Store'}
+              {isClient ? (config?.storeName || 'Fashion Store') : 'Fashion Store'}
             </h1>
           )}
           <div className="flex-1" />
@@ -87,7 +98,7 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarContent>
        <SidebarFooter>
-        <ThemeToggleButton />
+        
       </SidebarFooter>
     </>
   );

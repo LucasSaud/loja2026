@@ -16,15 +16,15 @@ import {
 import type { Product, Customer, Employee, Sale } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { CustomerSearchDialog } from './components/customer-search-dialog';
+import { CustomerSearchDialog } from '@/app/vendas/components/customer-search-dialog';
 import {
   FinalizeSaleDialog,
   type FinalizeSaleDetails,
-} from './components/finalize-sale-dialog';
-import { EmployeeLoginDialog } from './components/employee-login-dialog';
-import { useData } from '@/lib/data';
+} from '@/app/vendas/components/finalize-sale-dialog';
+import { EmployeeLoginDialog } from '@/app/vendas/components/employee-login-dialog';
+import { CashPaymentDialog } from '@/app/vendas/components/cash-payment-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { CashPaymentDialog } from './components/cash-payment-dialog';
+import { useData } from '@/lib/data';
 
 type CartItem = {
   product: Product;
@@ -67,7 +67,7 @@ export default function VendasPage() {
   const filteredProducts = useMemo(() => {
     if (searchTerm && allProductsData) {
       return allProductsData.filter(
-        (product) =>
+        (product: Product) =>
           product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
           (product.sku && product.sku.toLowerCase().includes(searchTerm.toLowerCase()))
       );
@@ -162,7 +162,7 @@ export default function VendasPage() {
       }
   
       // For PIX, we can use a default customer or create one on the fly
-      const defaultCustomer = allCustomersData.find(c => c.email === 'consumidor@final.com') || 
+      const defaultCustomer: Customer = allCustomersData.find((c: Customer) => c.email === 'consumidor@final.com') || 
                               { id: 'default', firstName: 'Consumidor', lastName: 'Final', email: 'consumidor@final.com', phoneNumber: '', address: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
   
       finishSale({

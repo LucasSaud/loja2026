@@ -2,12 +2,6 @@ import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
   /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   allowedDevOrigins: [
     'https://9000-firebase-studio-1761249485726.cluster-j6d3cbsvdbe5uxnhqrfzzeyj7i.cloudworkstations.dev',
   ],
