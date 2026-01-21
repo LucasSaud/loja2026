@@ -1,102 +1,32 @@
 {
   "$schema": "https://json.schemastore.org/tauri-config.json",
-  "productName": "Loja2026 PDV",
-  "productNameShort": "PDV2026",
   "version": "1.0.0",
-  "description": "Sistema completo de ponto de venda para lojas de moda",
-  "mainBinaryName": "loja2026-pdv",
-  "identifier": "com.loja2026.pdv",
-  "build": {
-    "beforeBuildCommand": "",
-    "beforeDevCommand": "",
-    "devUrl": "http://localhost:9002",
-    "frontendDist": "../dist"
+  "product": {
+    "productName": "Loja2026 PDV",
+    "version": "1.0.0"
   },
-  "app": {
-    "security": {
-      "csp": null
-    },
-    "withGlobalTauri": false,
-    "windows": [
-      {
-        "fullscreen": false,
-        "resizable": true,
-        "title": "Loja2026 PDV",
-        "width": 1400,
-        "height": 900,
-        "minWidth": 1200,
-        "minHeight": 700
-      }
-    ],
-    "macOS": [
-      {
-        "fullscreen": false,
-        "resizable": true,
-        "title": "Loja2026 PDV",
-        "width": 1400,
-        "height": 900,
-        "minWidth": 1200,
-        "minHeight": 700,
-        "titleBarStyle": "visible"
-      }
-    ],
-    "linux": [
-      {
-        "fullscreen": false,
-        "resizable": true,
-        "title": "Loja2026 PDV",
-        "width": 1400,
-        "height": 900,
-        "minWidth": 1200,
-        "minHeight": 700
-      }
-    ]
-  },
-    "bundle": {
-    "active": true,
-    "identifier": "com.loja2026.pdv",
-    "icon": [
-      "icons/32x32.png",
-      "icons/128x128.png",
-      "icons/128x128@2x.png",
-      "icons/icon.icns"
-    ],
-    "resources": [
-      "loja2026.db"
-    ],
-    "targets": "all"
-  }
-    }
-  ],
-    "tauri": {
-      "allowlist": {
-        "all": true,
-        "fs": {
-          "scope": [
-            "$RESOURCE_DIR/loja2026.db"
-          ]
-        }
-      },
-      "bundle": {
-        "active": true,
-        "identifier": "com.loja2026.pdv",
-        "icon": [
-          "icons/32x32.png",
-          "icons/128x128.png",
-          "icons/128x128@2x.png",
-          "icons/icon.icns"
-        ],
-        "resources": [
-          "loja2026.db"
+  "tauri": {
+    "allowlist": {
+      "all": true,
+      "fs": {
+        "scope": [
+          "$RESOURCE_DIR/loja2026.db"
         ]
-      },
-      "targets": "all"
-    }
+      }
     },
-    "systemTray": {
-      "iconPath": "icons/32x32.png",
-      "iconAsTemplate": true,
-      "menuOnLeftClick": false
-    }
+    "bundle": {
+      "active": true,
+      "identifier": "com.loja2026.pdv",
+      "icon": [
+        "icons/32x32.png",
+        "icons/128x128.png",
+        "icons/128x128@2x.png",
+        "icons/icon.icns"
+      ],
+      "resources": [
+        "loja2026.db"
+      ]
+    },
+    "targets": "all"
   }
 }

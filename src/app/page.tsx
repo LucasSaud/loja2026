@@ -78,9 +78,10 @@ export default function Home() {
     });
   };
 
-  const recentSales = useMemo(() => sales.slice(0, 10), [sales]);
+  const recentSales = useMemo(() => mounted ? sales.slice(0, 10) : [], [sales, mounted]);
   
   const groupedSales = useMemo(() => {
+    if (!mounted) return {};
     return recentSales.reduce((acc, sale) => {
         if (!acc[sale.employeeId]) {
             acc[sale.employeeId] = [];
@@ -88,12 +89,15 @@ export default function Home() {
         acc[sale.employeeId].push(sale);
         return acc;
     }, {} as Record<string, Sale[]>);
-  }, [recentSales]);
+  }, [recentSales, mounted]);
 
-  const totalRevenue = useMemo(() => sales.filter(s => s.status === 'Pago').reduce((acc, sale) => acc + sale.total, 0), [sales]);
-  const pendingAmount = useMemo(() => sales.filter(s => s.status === 'Pendente').reduce((acc, sale) => acc + sale.total, 0), [sales]);
-  const recentSalesTotal = useMemo(() => recentSales.reduce((acc, sale) => acc + sale.total, 0), [recentSales]);
-  const totalProducts = useMemo(() => products.reduce((acc, product) => acc + product.stock, 0), [products]);
+  const totalRevenue = useMemo(() => mounted ? sales.filter(s => s.status === 'Pago').reduce((acc, sale) => acc + sale.total, 0) : 0, [sales, mounted]);
+  const pendingAmount = useMemo(() => mounted ? sales.filter(s => s.status === 'Pendente').reduce((acc, sale) => acc + sale.total, 0) : 0, [sales, mounted]);
+  const recentSalesTotal = useMemo(() => mounted ? recentSales.reduce((acc, sale) => acc + sale.total, 0) : 0, [recentSales, mounted]);
+  const totalProducts = useMemo(() => mounted ? products.reduce((acc, product) => acc + product.stock, 0) : 0, [products, mounted]);
+  const pendingCount = useMemo(() => mounted ? sales.filter(s => s.status === 'Pendente').length : 0, [sales, mounted]);
+  const recentCount = useMemo(() => mounted ? recentSales.length : 0, [recentSales, mounted]);
+  const todaySalesCount = useMemo(() => mounted ? sales.filter(s => new Date(s.date).toDateString() === new Date().toDateString()).length : 0, [sales, mounted]);
 
   let lastEmployeeId: string | null = null;
 
@@ -122,7 +126,7 @@ export default function Home() {
             <div className="text-2xl font-bold">
               {mounted ? pendingAmount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00'}
             </div>
-            <p className="text-xs text-amber-100">{sales.filter(s => s.status === 'Pendente').length} vendas pendentes</p>
+            <p className="text-xs text-amber-100">{pendingCount} vendas pendentes</p>
           </CardContent>
         </Card>
         <Card className="bg-blue-500 text-white">
@@ -134,7 +138,7 @@ export default function Home() {
             <div className="text-2xl font-bold">
               {mounted ? recentSalesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00'}
             </div>
-            <p className="text-xs text-blue-100">{recentSales.length} vendas recentes</p>
+            <p className="text-xs text-blue-100">{recentCount} vendas recentes</p>
           </CardContent>
         </Card>
         <Card className="bg-purple-500 text-white">
@@ -143,7 +147,7 @@ export default function Home() {
             <ShoppingCart className="h-4 w-4 text-white" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{sales.filter(s => new Date(s.date).toDateString() === new Date().toDateString()).length}</div>
+            <div className="text-2xl font-bold">+{todaySalesCount}</div>
             <p className="text-xs text-purple-100">+19% em relação a ontem</p>
           </CardContent>
         </Card>
@@ -248,13 +252,13 @@ export default function Home() {
                   </React.Fragment>
                 )
               })}
-              {recentSales.length === 0 && (
+              {!mounted || recentCount === 0 && (
                 <TableRow>
                   <TableCell colSpan={7} className="h-24 text-center">Nenhuma venda recente.</TableCell>
                 </TableRow>
               )}
             </TableBody>
-            {recentSales.length > 0 && (
+            {mounted && recentCount > 0 && (
               <TableFooter>
                 <TableRow className="border-t border-dashed border-gray-400 hover:bg-yellow-100">
                   <TableCell colSpan={6} className="text-right font-bold py-2 px-4">Total Geral</TableCell>
