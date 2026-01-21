@@ -63,7 +63,8 @@
     ],
     "resources": [
       "loja2026.db"
-    ]
+    ],
+    "targets": "all"
   },
   "plugins": [
     {
