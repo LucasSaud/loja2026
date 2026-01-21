@@ -126,7 +126,7 @@ export function CalculatorModal({ isOpen, onClose }: CalculatorModalProps) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md p-0">
         <DialogHeader className="flex flex-row items-center justify-between">
-          <DialogTitle className="text-xl font-bold">Calculadora</DialogTitle>
+          <DialogTitle className="text-xl font-bold"></DialogTitle>
         </DialogHeader>
         
         <CardContent className="p-0">
