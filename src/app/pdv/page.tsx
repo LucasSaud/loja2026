@@ -33,6 +33,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Calculator, Keyboard, MousePointer, DollarSign, Package, User, CreditCard, X } from 'lucide-react';
+import { CalculatorModal } from './components/calculator-modal';
+import { InstructionsModal } from './components/instructions-modal';
 
 type CartItem = {
   product: Product;
@@ -68,6 +70,8 @@ export default function PdvPage() {
     useState(false);
   const [isCashPaymentDialogOpen, setIsCashPaymentDialogOpen] = useState(false);
   const [saleType, setSaleType] = useState<'prazo' | 'parcelado'>('prazo');
+  const [isInstructionsModalOpen, setIsInstructionsModalOpen] = useState(false);
+  const [isCalculatorModalOpen, setIsCalculatorModalOpen] = useState(false);
 
   const filteredProducts = useMemo(() => {
     if (searchTerm && allProductsData) {
