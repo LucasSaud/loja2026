@@ -673,6 +673,15 @@ export default function PdvPage() {
           </div>
         </div>
       </div>
+      
+      <InstructionsModal 
+        isOpen={isInstructionsModalOpen} 
+        onClose={() => setIsInstructionsModalOpen(false)} 
+      />
+      <CalculatorModal 
+        isOpen={isCalculatorModalOpen} 
+        onClose={() => setIsCalculatorModalOpen(false)} 
+      />
     </>
   );
 }

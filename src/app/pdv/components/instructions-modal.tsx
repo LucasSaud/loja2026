@@ -36,90 +36,90 @@ export function InstructionsModal({ isOpen, onClose }: InstructionsModalProps) {
       title: "📋 Operações Básicas",
       icon: <Keyboard className="h-5 w-5" />,
       items: [
-        { key: "F6", description: "Buscar produtos por código, nome ou código de barras" },
-        { key: "ENTER", description: "Adicionar item selecionado ao carrinho" },
-        { key: "ESC", description: "Limpar busca e cancelar operação atual" },
-        { key: "TAB", description: "Navegar entre campos de quantidade e unidade" },
+        { shortcut: "F6", description: "Buscar produtos por código, nome ou código de barras" },
+        { shortcut: "ENTER", description: "Adicionar item selecionado ao carrinho" },
+        { shortcut: "ESC", description: "Limpar busca e cancelar operação atual" },
+        { shortcut: "TAB", description: "Navegar entre campos de quantidade e unidade" },
       ]
     },
     {
       title: "🛒 Gestão de Itens",
       icon: <Package className="h-5 w-5" />,
       items: [
-        { key: "+", description: "Aumentar quantidade do item" },
-        { key: "-", description: "Diminuir quantidade do item" },
-        { key: "DELETE", description: "Remover item do carrinho (com item selecionado)" },
-        { key: "Click", description: "Selecionar produto na lista ou no carrinho" },
+        { shortcut: "+", description: "Aumentar quantidade do item" },
+        { shortcut: "-", description: "Diminuir quantidade do item" },
+        { shortcut: "DELETE", description: "Remover item do carrinho (com item selecionado)" },
+        { shortcut: "Click", description: "Selecionar produto na lista ou no carrinho" },
       ]
     },
     {
       title: "💳 Métodos de Pagamento",
       icon: <CreditCard className="h-5 w-5" />,
       items: [
-        { key: "F1 - DINHEIRO", description: "Finalizar venda em dinheiro" },
-        { key: "F2 - PIX", description: "Finalizar venda via PIX" },
-        { key: "F3 - CARTÃO", description: "Finalizar venda no cartão" },
-        { key: "F4 - PRAZO", description: "Finalizar venda a prazo" },
-        { key: "F5 - PARCELADO", description: "Finalizar venda parcelado" },
+        { shortcut: "F1 - DINHEIRO", description: "Finalizar venda em dinheiro" },
+        { shortcut: "F2 - PIX", description: "Finalizar venda via PIX" },
+        { shortcut: "F3 - CARTÃO", description: "Finalizar venda no cartão" },
+        { shortcut: "F4 - PRAZO", description: "Finalizar venda a prazo" },
+        { shortcut: "F5 - PARCELADO", description: "Finalizar venda parcelado" },
       ]
     },
     {
       title: "👤 Cliente",
       icon: <User className="h-5 w-5" />,
       items: [
-        { key: "F7", description: "Buscar ou cadastrar cliente" },
-        { key: "F8", description: "Editar dados do cliente selecionado" },
-        { key: "ENTER", description: "Confirmar seleção de cliente" },
-        { key: "ESC", description: "Cancelar busca de cliente" },
+        { shortcut: "F7", description: "Buscar ou cadastrar cliente" },
+        { shortcut: "F8", description: "Editar dados do cliente selecionado" },
+        { shortcut: "ENTER", description: "Confirmar seleção de cliente" },
+        { shortcut: "ESC", description: "Cancelar busca de cliente" },
       ]
     },
     {
       title: "🏪 Operações de Caixa",
       icon: <DollarSign className="h-5 w-5" />,
       items: [
-        { key: "F9", description: "Abrir/Fechar caixa" },
-        { key: "F10", description: "Sangria (retirada de valores)" },
-        { key: "F11", description: "Suprimento (adição de valores)" },
-        { key: "F12", description: "Abrir calculadora" },
+        { shortcut: "F9", description: "Abrir/Fechar caixa" },
+        { shortcut: "F10", description: "Sangria (retirada de valores)" },
+        { shortcut: "F11", description: "Suprimento (adição de valores)" },
+        { shortcut: "F12", description: "Abrir calculadora" },
       ]
     },
     {
       title: "🔍 Pesquisa e Filtros",
       icon: <Search className="h-5 w-5" />,
       items: [
-        { key: "DIGITAÇÃO", description: "Buscar enquanto digita (busca instantânea)" },
-        { key: "CÓDIGO", description: "Digite código SKU para busca direta" },
-        { key: "NOME", description: "Busca por nome do produto (parcial)" },
-        { key: "CÓD. BARRAS", description: "Leitor de código de barras funciona automaticamente" },
+        { shortcut: "DIGITAÇÃO", description: "Buscar enquanto digita (busca instantânea)" },
+        { shortcut: "CÓDIGO", description: "Digite código SKU para busca direta" },
+        { shortcut: "NOME", description: "Busca por nome do produto (parcial)" },
+        { shortcut: "CÓD. BARRAS", description: "Leitor de código de barras funciona automaticamente" },
       ]
     },
     {
       title: "💡 Dicas Rápidas",
       icon: <HelpCircle className="h-5 w-5" />,
       items: [
-        { key: "AUTOCOMPLETE", description: "A busca funciona com palavras parciais" },
-        { key: "QUANTIDADE", description: "Quantidade padrão = 1, pode ser alterada antes de adicionar" },
-        { key: "UNIDADES", description: "UN, CX, PC, JG, KT, M, KG disponíveis" },
-        { key: "ESTOQUE", description: "Produtos sem estoque aparecem em vermelho" },
+        { shortcut: "AUTOCOMPLETE", description: "A busca funciona com palavras parciais" },
+        { shortcut: "QUANTIDADE", description: "Quantidade padrão = 1, pode ser alterada antes de adicionar" },
+        { shortcut: "UNIDADES", description: "UN, CX, PC, JG, KT, M, KG disponíveis" },
+        { shortcut: "ESTOQUE", description: "Produtos sem estoque aparecem em vermelho" },
       ]
     },
     {
       title: "⚡ Atalhos Especiais",
       icon: <Tag className="h-5 w-5" />,
       items: [
-        { key: "CTRL + Z", description: "Desfazer última ação" },
-        { key: "CTRL + L", description: "Limpar carrinho completo" },
-        { key: "F1 + F1", description: "Abrir tela de instruções (esta)" },
-        { key: "ESC + ESC", description: "Cancelar todas as operações e voltar ao inicio" },
+        { shortcut: "CTRL + Z", description: "Desfazer última ação" },
+        { shortcut: "CTRL + L", description: "Limpar carrinho completo" },
+        { shortcut: "F1 + F1", description: "Abrir tela de instruções (esta)" },
+        { shortcut: "ESC + ESC", description: "Cancelar todas as operações e voltar ao inicio" },
       ]
     }
   ];
 
-  const ShortcutCard = ({ key, description }: { key: string; description: string }) => (
+  const ShortcutCard = ({ shortcut, description }: { shortcut: string; description: string }) => (
     <div className="flex items-center space-x-3 p-2 rounded-md hover:bg-gray-50 transition-colors">
       <div className="flex-shrink-0">
         <kbd className="px-2 py-1 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded">
-          {key}
+          {shortcut}
         </kbd>
       </div>
       <p className="text-sm text-gray-700">{description}</p>
@@ -141,14 +141,6 @@ export function InstructionsModal({ isOpen, onClose }: InstructionsModalProps) {
               </DialogDescription>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onClose}
-            className="h-8 w-8"
-          >
-            <X className="h-4 w-4" />
-          </Button>
         </DialogHeader>
         
         <ScrollArea className="flex-1 p-6">
@@ -166,7 +158,8 @@ export function InstructionsModal({ isOpen, onClose }: InstructionsModalProps) {
                   <div className="space-y-2">
                     {section.items.map((item, itemIndex) => (
                       <ShortcutCard
-                        key={item.key}
+                        key={`${index}-${itemIndex}`}
+                        shortcut={item.shortcut}
                         description={item.description}
                       />
                     ))}
