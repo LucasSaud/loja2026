@@ -52,7 +52,7 @@
       }
     ]
   },
-  "bundle": {
+    "bundle": {
     "active": true,
     "identifier": "com.loja2026.pdv",
     "icon": [
@@ -65,26 +65,33 @@
       "loja2026.db"
     ],
     "targets": "all"
-  },
-  "plugins": [
-    {
-      "identifier": "database",
-      "commands": {
-        "backup": "Create database backup",
-        "restore": "Restore database from backup",
-        "migrate": "Migrate from localStorage to SQLite",
-        "seed": "Seed initial data"
-      }
+  }
     }
   ],
-  "tauri": {
-    "allowlist": {
-      "all": true,
-      "fs": {
-        "scope": [
-          "$RESOURCE_DIR/loja2026.db"
+    "tauri": {
+      "allowlist": {
+        "all": true,
+        "fs": {
+          "scope": [
+            "$RESOURCE_DIR/loja2026.db"
+          ]
+        }
+      },
+      "bundle": {
+        "active": true,
+        "identifier": "com.loja2026.pdv",
+        "icon": [
+          "icons/32x32.png",
+          "icons/128x128.png",
+          "icons/128x128@2x.png",
+          "icons/icon.icns"
+        ],
+        "resources": [
+          "loja2026.db"
         ]
-      }
+      },
+      "targets": "all"
+    }
     },
     "systemTray": {
       "iconPath": "icons/32x32.png",
