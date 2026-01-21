@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useData } from '@/lib/data';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import type { Sale } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import React from 'react';
@@ -49,6 +49,11 @@ const formatPaymentMethod = (sale: Sale) => {
 
 export default function Home() {
   const { sales, products, customers, employees, confirmPayment } = useData();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const { toast } = useToast();
   const [expandedEmployees, setExpandedEmployees] = useState<Set<string>>(new Set());
 
@@ -102,7 +107,9 @@ export default function Home() {
             <DollarSign className="h-4 w-4 text-white" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
+            <div className="text-2xl font-bold">
+              {mounted ? totalRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00'}
+            </div>
             <p className="text-xs text-emerald-100">+20.1% em relação ao mês passado</p>
           </CardContent>
         </Card>
@@ -112,7 +119,9 @@ export default function Home() {
             <Hourglass className="h-4 w-4 text-white" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{pendingAmount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
+            <div className="text-2xl font-bold">
+              {mounted ? pendingAmount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00'}
+            </div>
             <p className="text-xs text-amber-100">{sales.filter(s => s.status === 'Pendente').length} vendas pendentes</p>
           </CardContent>
         </Card>
@@ -122,8 +131,10 @@ export default function Home() {
             <Users className="h-4 w-4 text-white" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{customers.length}</div>
-            <p className="text-xs text-blue-100">+180.1% em relação ao mês passado</p>
+            <div className="text-2xl font-bold">
+              {mounted ? recentSalesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00'}
+            </div>
+            <p className="text-xs text-blue-100">{recentSales.length} vendas recentes</p>
           </CardContent>
         </Card>
         <Card className="bg-purple-500 text-white">

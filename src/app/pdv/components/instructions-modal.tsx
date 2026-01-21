@@ -75,15 +75,15 @@ export function InstructionsModal({ isOpen, onClose }: InstructionsModalProps) {
 
  return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] p-0">
-        <DialogHeader className="flex flex-row items-center justify-between border-b p-6 pb-4">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <HelpCircle className="h-6 w-6 text-blue-600" />
+      <DialogContent className="w-[95vw] max-w-4xl max-h-[80vh] p-0">
+        <DialogHeader className="flex flex-row items-center justify-between border-b p-4 pb-2">
+          <div className="flex items-center space-x-2">
+            <div className="p-1.5 bg-blue-100 rounded-lg">
+              <HelpCircle className="h-5 w-5 text-blue-600" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold">Instruções do PDV</DialogTitle>
-              <DialogDescription className="text-sm text-gray-600">
+              <DialogTitle className="text-lg font-bold">Instruções do PDV</DialogTitle>
+              <DialogDescription className="text-xs text-gray-600">
                 Guia completo de atalhos e funções do Ponto de Venda
               </DialogDescription>
             </div>
@@ -98,11 +98,11 @@ export function InstructionsModal({ isOpen, onClose }: InstructionsModalProps) {
           </Button>
         </DialogHeader>
         
-        <ScrollArea className="flex-1 p-6">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ScrollArea className="flex-1 p-4">
+          <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {/* Operações Básicas */}
             <Card className="shadow-sm border">
-              <CardContent className="p-4">
+              <CardContent className="p-3">
                 <div className="flex items-center space-x-2 mb-4">
                   <div className="p-2 bg-blue-50 rounded-lg">
                     <Keyboard className="h-5 w-5 text-blue-600" />
