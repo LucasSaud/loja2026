@@ -66,7 +66,6 @@ export function AppSidebar() {
             </h1>
           )}
           <div className="flex-1" />
-          <SidebarTrigger className="hidden md:flex" />
         </div>
       </SidebarHeader>
       <SidebarContent>
