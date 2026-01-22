@@ -5,7 +5,7 @@ export default {
   out: './src/lib/database/migrations',
   dialect: 'sqlite',
   dbCredentials: {
-    url: './loja2026.db',
+    url: './.database/loja2026.db',
   },
   verbose: true,
   strict: true,
