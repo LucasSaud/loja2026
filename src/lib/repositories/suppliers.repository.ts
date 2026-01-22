@@ -101,5 +101,21 @@ export class SuppliersRepository extends BaseSQLiteRepository<Supplier> {
   }
 }
 
-// Export singleton instance
-export const suppliersRepository = new SuppliersRepository();
+// Export lazy instance
+let suppliersRepositoryInstance: SuppliersRepository | null = null;
+export const getSuppliersRepository = (): SuppliersRepository => {
+  if (!suppliersRepositoryInstance) {
+    suppliersRepositoryInstance = new SuppliersRepository();
+  }
+  return suppliersRepositoryInstance;
+};
+
+// Legacy export for compatibility
+export const suppliersRepository = {
+  create: (...args: any[]) => getSuppliersRepository().create(...args),
+  findById: (...args: any[]) => getSuppliersRepository().findById(...args),
+  findAll: (...args: any[]) => getSuppliersRepository().findAll(...args),
+  update: (...args: any[]) => getSuppliersRepository().update(...args),
+  delete: (...args: any[]) => getSuppliersRepository().delete(...args),
+  count: (...args: any[]) => getSuppliersRepository().count(...args)
+};

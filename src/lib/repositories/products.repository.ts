@@ -270,8 +270,29 @@ export class ProductsRepository extends BaseSQLiteRepository<Product> {
   }
 }
 
-// Export singleton instance
-export const productsRepository = new ProductsRepository();
+// Export lazy instance
+let productsRepositoryInstance: ProductsRepository | null = null;
+export const getProductsRepository = (): ProductsRepository => {
+  if (!productsRepositoryInstance) {
+    productsRepositoryInstance = new ProductsRepository();
+  }
+  return productsRepositoryInstance;
+};
+
+// Legacy export for compatibility
+export const productsRepository = {
+  search: (...args: any[]) => getProductsRepository().search(...args),
+  findByBarcode: (...args: any[]) => getProductsRepository().findByBarcode(...args),
+  findBySku: (...args: any[]) => getProductsRepository().findBySku(...args),
+  create: (...args: any[]) => getProductsRepository().create(...args),
+  createMany: (...args: any[]) => getProductsRepository().createMany(...args),
+  findById: (...args: any[]) => getProductsRepository().findById(...args),
+  findAll: (...args: any[]) => getProductsRepository().findAll(...args),
+  findMany: (...args: any[]) => getProductsRepository().findMany(...args),
+  update: (...args: any[]) => getProductsRepository().update(...args),
+  delete: (...args: any[]) => getProductsRepository().delete(...args),
+  count: (...args: any[]) => getProductsRepository().count(...args)
+};
 
 // Re-export other repositories that are commonly imported together
 export { customersRepository } from './customers.repository';

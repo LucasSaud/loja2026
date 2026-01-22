@@ -1,8 +1,11 @@
 'use server';
 
 import { initializeDatabase } from '@/lib/database/sqlite';
-import { productsRepository, customersRepository, suppliersRepository, salesRepository } from '@/lib/repositories/products.repository';
+import { getProductsRepository } from '@/lib/repositories/products.repository';
 import { categoriesRepository } from '@/lib/repositories/categories.repository';
+import { getCustomersRepository } from '@/lib/repositories/customers.repository';
+import { getSuppliersRepository } from '@/lib/repositories/suppliers.repository';
+import { getSalesRepository } from '@/lib/repositories/sales.repository';
 import { LegacyDataMapper } from './legacy.mapper';
 import type { Product, Customer, Supplier, Sale } from '@/lib/types';
 
@@ -61,7 +64,7 @@ export async function runMigration(): Promise<MigrationResult> {
     for (const supplier of mockData.mockSuppliers) {
       try {
         const supplierData = LegacyDataMapper.mapSuppliers([supplier])[0];
-        await suppliersRepository.create(supplierData as any);
+        await getSuppliersRepository().create(supplierData as any);
         results.suppliers++;
       } catch (error) {
         console.error(`Falha ao migrar fornecedor ${supplier.name}:`, error);
@@ -75,7 +78,7 @@ export async function runMigration(): Promise<MigrationResult> {
       const legacyProduct = mockData.mockProducts[i];
       
       try {
-        const createdProduct = await productsRepository.create(productData as any);
+        const createdProduct = await getProductsRepository().create(productData as any);
         productMap.set(legacyProduct.id, createdProduct.id);
         results.products++;
       } catch (error) {
@@ -86,7 +89,7 @@ export async function runMigration(): Promise<MigrationResult> {
     // Migrar clientes
     for (const customerData of LegacyDataMapper.mapCustomers(mockData.mockCustomers)) {
       try {
-        const createdCustomer = await customersRepository.create(customerData as any);
+        const createdCustomer = await getCustomersRepository().create(customerData as any);
         results.customers++;
       } catch (error) {
         console.error(`Falha ao migrar cliente ${customerData.name}:`, error);
@@ -99,7 +102,7 @@ export async function runMigration(): Promise<MigrationResult> {
         const [saleData] = await LegacyDataMapper.mapSales([sale], new Map(), productMap);
         const itemsData = LegacyDataMapper.mapSaleItems([sale], new Map([[sale.id, 'temp-id']]), productMap);
         
-        await salesRepository.createSaleWithItems(saleData as any, itemsData as any);
+        await getSalesRepository().create(saleData as any);
         results.sales++;
       } catch (error) {
         console.error(`Falha ao migrar venda ${sale.id}:`, error);
@@ -131,7 +134,7 @@ export async function runMigration(): Promise<MigrationResult> {
 export async function checkDataExists(): Promise<boolean> {
   try {
     await initializeDatabase();
-    const productsCount = await productsRepository.count();
+    const productsCount = await getProductsRepository().count();
     return productsCount > 0;
   } catch {
     return false;

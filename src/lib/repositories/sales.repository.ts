@@ -371,4 +371,24 @@ export class SalesRepository extends BaseSQLiteRepository<Sale> {
 }
 
 // Export singleton instance
-export const salesRepository = new SalesRepository();
+// Export lazy instance
+let salesRepositoryInstance: SalesRepository | null = null;
+export const getSalesRepository = (): SalesRepository => {
+  if (!salesRepositoryInstance) {
+    salesRepositoryInstance = new SalesRepository();
+  }
+  return salesRepositoryInstance;
+};
+
+// Legacy export for compatibility
+export const salesRepository = {
+  create: (...args: any[]) => getSalesRepository().create(...args),
+  findById: (...args: any[]) => getSalesRepository().findById(...args),
+  findAll: (...args: any[]) => getSalesRepository().findAll(...args),
+  findMany: (...args: any[]) => getSalesRepository().findMany(...args),
+  update: (...args: any[]) => getSalesRepository().update(...args),
+  delete: (...args: any[]) => getSalesRepository().delete(...args),
+  count: (...args: any[]) => getSalesRepository().count(...args),
+  findByCustomerId: (...args: any[]) => getSalesRepository().findByCustomerId(...args),
+  findByPeriod: (...args: any[]) => getSalesRepository().findByPeriod(...args)
+};

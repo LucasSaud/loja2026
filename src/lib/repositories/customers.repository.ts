@@ -189,5 +189,21 @@ export class CustomersRepository extends BaseSQLiteRepository<Customer> {
   }
 }
 
-// Export singleton instance
-export const customersRepository = new CustomersRepository();
+// Export lazy instance
+let customersRepositoryInstance: CustomersRepository | null = null;
+export const getCustomersRepository = (): CustomersRepository => {
+  if (!customersRepositoryInstance) {
+    customersRepositoryInstance = new CustomersRepository();
+  }
+  return customersRepositoryInstance;
+};
+
+// Legacy export for compatibility
+export const customersRepository = {
+  create: (...args: any[]) => getCustomersRepository().create(...args),
+  findById: (...args: any[]) => getCustomersRepository().findById(...args),
+  findAll: (...args: any[]) => getCustomersRepository().findAll(...args),
+  update: (...args: any[]) => getCustomersRepository().update(...args),
+  delete: (...args: any[]) => getCustomersRepository().delete(...args),
+  count: (...args: any[]) => getCustomersRepository().count(...args)
+};

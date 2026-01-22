@@ -4,8 +4,8 @@ import { initializeDatabase, getDatabase } from '@/lib/database/sqlite';
 import { RepositoryError } from '@/lib/repositories/base.repository';
 import { productsRepository } from '@/lib/repositories/products.repository';
 import { customersRepository } from '@/lib/repositories/customers.repository';
-import { suppliersRepository } from '@/lib/repositories/suppliers.repository';
-import { salesRepository } from '@/lib/repositories/sales.repository';
+import { getSuppliersRepository } from '@/lib/repositories/suppliers.repository';
+import { getSalesRepository } from '@/lib/repositories/sales.repository';
 import { categoriesRepository } from '@/lib/repositories/categories.repository';
 import { LegacyDataMapper, MigrationValidator } from './legacy.mapper';
 import type { Product, Customer, Supplier, Sale, StoreConfig } from '@/lib/types';
@@ -193,7 +193,7 @@ export class DataMigrationService {
     for (const supplier of suppliers) {
       try {
         const supplierData = LegacyDataMapper.mapSuppliers([supplier])[0];
-        await suppliersRepository.create(supplierData as any);
+        await getSuppliersRepository().create(supplierData as any);
         count++;
       } catch (error) {
         this.progress.warnings.push(`Falha ao migrar fornecedor ${supplier.name}: ${error}`);
@@ -274,7 +274,7 @@ export class DataMigrationService {
         );
         
         // Criar venda com itens
-        await salesRepository.createSaleWithItems(saleData as any, itemsData as any);
+        await getSalesRepository().createSaleWithItems(saleData as any, itemsData as any);
         count++;
       } catch (error) {
         this.progress.warnings.push(`Falha ao migrar venda ${sale.id}: ${error}`);
