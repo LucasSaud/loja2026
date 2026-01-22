@@ -27,7 +27,8 @@ const demoData = {
     {
       id: 'sup-1',
       name: 'Distribuidora Têxtil Brasil',
-      document: '12345678000100',
+      cnpj: '12345678000100',
+      contactName: 'Ricardo Almeida',
       phone: '1122334455',
       email: 'contato@distribuidorabrasil.com',
       address: 'Rua dos Fornecedores, 100, São Paulo - SP'
@@ -35,7 +36,8 @@ const demoData = {
     {
       id: 'sup-2',
       name: 'Jeans & Co.',
-      document: '98765432000111',
+      cnpj: '98765432000111',
+      contactName: 'Sofia Costa',
       phone: '4133445566',
       email: 'vendas@jeansco.com',
       address: 'Avenida Industrial, 200, Curitiba - PR'
@@ -45,30 +47,36 @@ const demoData = {
   customers: [
     {
       id: 'cus-1',
-      name: 'João Silva',
-      document: '12345678909',
+      firstName: 'João',
+      lastName: 'Silva',
       phone: '11999998888',
       email: 'joao.silva@email.com',
       address: 'Rua A, 123, São Paulo - SP',
-      birthDate: '1990-05-15'
+      cpf: '12345678909',
+      birthDate: '1990-05-15',
+      sex: 'Masculino'
     },
     {
       id: 'cus-2',
-      name: 'Maria Santos',
-      document: '98765432100',
+      firstName: 'Maria',
+      lastName: 'Santos',
       phone: '21988887777',
       email: 'maria.santos@email.com',
       address: 'Av B, 456, Rio de Janeiro - RJ',
-      birthDate: '1985-10-20'
+      cpf: '98765432100',
+      birthDate: '1985-10-20',
+      sex: 'Feminino'
     },
     {
       id: 'cus-default',
-      name: 'Consumidor Final',
-      document: null,
+      firstName: 'Consumidor',
+      lastName: 'Final',
       phone: null,
       email: 'consumidor@final.com',
       address: null,
-      birthDate: null
+      cpf: null,
+      birthDate: null,
+      sex: null
     }
   ],
 
@@ -90,6 +98,31 @@ const demoData = {
       email: 'ana.o@email.com',
       role: 'Gerente',
       address: 'Avenida do Sol, 456, Curitiba - PR'
+    }
+  ],
+
+  employees: [
+    {
+      id: 'emp-1',
+      employeeCode: 'EMP001',
+      firstName: 'Carlos',
+      lastName: 'Pereira',
+      phone: '31977776666',
+      email: 'carlos.p@email.com',
+      address: 'Rua das Flores, 123, Belo Horizonte - MG',
+      cpf: '11122233344',
+      role: 'Vendedor'
+    },
+    {
+      id: 'emp-2',
+      employeeCode: 'EMP002',
+      firstName: 'Ana',
+      lastName: 'Oliveira',
+      phone: '41966665555',
+      email: 'ana.o@email.com',
+      address: 'Avenida do Sol, 456, Curitiba - PR',
+      cpf: '55566677788',
+      role: 'Gerente'
     }
   ],
 
@@ -241,21 +274,40 @@ CREATE TABLE IF NOT EXISTS categories (
 CREATE TABLE IF NOT EXISTS suppliers (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  document TEXT UNIQUE,
+  cnpj TEXT UNIQUE,
+  contact_name TEXT,
+  email TEXT NOT NULL,
   phone TEXT,
-  email TEXT,
   address TEXT,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS customers (
   id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  document TEXT UNIQUE,
+  first_name TEXT NOT NULL,
+  last_name TEXT NOT NULL,
+  email TEXT NOT NULL,
   phone TEXT,
-  email TEXT,
   address TEXT,
+  cpf TEXT UNIQUE,
   birth_date TEXT,
+  sex TEXT,
+  is_active INTEGER DEFAULT 1,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS employees (
+  id TEXT PRIMARY KEY,
+  employee_code TEXT NOT NULL UNIQUE,
+  first_name TEXT NOT NULL,
+  last_name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  phone TEXT,
+  address TEXT,
+  cpf TEXT UNIQUE,
+  role TEXT NOT NULL,
   is_active INTEGER DEFAULT 1,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
@@ -334,9 +386,15 @@ CREATE TABLE IF NOT EXISTS cash_flow (
 -- Create indexes for performance
 CREATE INDEX IF NOT EXISTS idx_categories_name ON categories(name);
 CREATE INDEX IF NOT EXISTS idx_suppliers_name ON suppliers(name);
-CREATE INDEX IF NOT EXISTS idx_customers_name ON customers(name);
-CREATE INDEX IF NOT EXISTS idx_customers_document ON customers(document);
+CREATE INDEX IF NOT EXISTS idx_customers_name ON customers(first_name, last_name);
+CREATE INDEX IF NOT EXISTS idx_customers_email ON customers(email);
+CREATE INDEX IF NOT EXISTS idx_customers_cpf ON customers(cpf);
 CREATE INDEX IF NOT EXISTS idx_customers_active ON customers(is_active);
+CREATE INDEX IF NOT EXISTS idx_employees_code ON employees(employee_code);
+CREATE INDEX IF NOT EXISTS idx_employees_name ON employees(first_name, last_name);
+CREATE INDEX IF NOT EXISTS idx_employees_email ON employees(email);
+CREATE INDEX IF NOT EXISTS idx_employees_role ON employees(role);
+CREATE INDEX IF NOT EXISTS idx_employees_active ON employees(is_active);
 CREATE INDEX IF NOT EXISTS idx_products_active ON products(is_active);
 CREATE INDEX IF NOT EXISTS idx_products_search ON products(name, barcode, sku);
 CREATE INDEX IF NOT EXISTS idx_products_barcode ON products(barcode);
@@ -405,13 +463,18 @@ function initializeDatabase() {
     `);
 
     const insertSupplier = db.prepare(`
-      INSERT OR IGNORE INTO suppliers (id, name, document, phone, email, address, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT OR IGNORE INTO suppliers (id, name, cnpj, contact_name, email, phone, address, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const insertCustomer = db.prepare(`
-      INSERT OR IGNORE INTO customers (id, name, document, phone, email, address, birth_date, is_active, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+      INSERT OR IGNORE INTO customers (id, first_name, last_name, email, phone, address, cpf, birth_date, sex, is_active, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+    `);
+
+    const insertEmployee = db.prepare(`
+      INSERT OR IGNORE INTO employees (id, employee_code, first_name, last_name, email, phone, address, cpf, role, is_active, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
     `);
 
     const insertProduct = db.prepare(`
@@ -443,7 +506,7 @@ function initializeDatabase() {
     // Suppliers
     console.log('  • Inserindo fornecedores...');
     demoData.suppliers.forEach(supplier => {
-      insertSupplier.run(supplier.id, supplier.name, supplier.document, supplier.phone, supplier.email, supplier.address, now);
+      insertSupplier.run(supplier.id, supplier.name, supplier.cnpj, supplier.contactName, supplier.email, supplier.phone, supplier.address, now, now);
     });
 
     // Customers
@@ -451,12 +514,32 @@ function initializeDatabase() {
     demoData.customers.forEach(customer => {
       insertCustomer.run(
         customer.id,
-        customer.name,
-        customer.document,
-        customer.phone,
+        customer.firstName,
+        customer.lastName,
         customer.email,
+        customer.phone,
         customer.address,
+        customer.cpf,
         customer.birthDate,
+        customer.sex,
+        now,
+        now
+      );
+    });
+
+    // Employees
+    console.log('  • Inserindo funcionários...');
+    demoData.employees.forEach(employee => {
+      insertEmployee.run(
+        employee.id,
+        employee.employeeCode,
+        employee.firstName,
+        employee.lastName,
+        employee.email,
+        employee.phone,
+        employee.address,
+        employee.cpf,
+        employee.role,
         now,
         now
       );
@@ -521,11 +604,15 @@ function initializeDatabase() {
     // Verify data insertion
     const productCount = db.prepare('SELECT COUNT(*) as count FROM products').get().count;
     const customerCount = db.prepare('SELECT COUNT(*) as count FROM customers').get().count;
+    const employeeCount = db.prepare('SELECT COUNT(*) as count FROM employees').get().count;
+    const supplierCount = db.prepare('SELECT COUNT(*) as count FROM suppliers').get().count;
     const saleCount = db.prepare('SELECT COUNT(*) as count FROM sales').get().count;
 
     console.log('✅ Dados demo populados:');
     console.log(`   - ${productCount} produtos`);
     console.log(`   - ${customerCount} clientes`);
+    console.log(`   - ${employeeCount} funcionários`);
+    console.log(`   - ${supplierCount} fornecedores`);
     console.log(`   - ${saleCount} vendas`);
 
     // Run integrity check

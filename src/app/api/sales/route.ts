@@ -28,8 +28,9 @@ export async function GET(request: NextRequest) {
         updatedAt: sales.updatedAt,
         customer: {
           id: customers.id,
-          name: customers.name,
-          document: customers.document,
+          firstName: customers.firstName,
+          lastName: customers.lastName,
+          email: customers.email,
           phone: customers.phone
         }
       })
@@ -228,8 +229,8 @@ export async function POST(request: NextRequest) {
         createdAt: sales.createdAt,
         customer: {
           id: customers.id,
-          name: customers.name,
-          document: customers.document
+          firstName: customers.firstName,
+          lastName: customers.lastName
         }
       })
       .from(sales)

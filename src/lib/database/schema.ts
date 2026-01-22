@@ -28,11 +28,13 @@ export const categories = sqliteTable('categories', {
 export const suppliers = sqliteTable('suppliers', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
-  document: text('document').unique(),
+  cnpj: text('cnpj').unique(),
+  contactName: text('contact_name'),
+  email: text('email').notNull(),
   phone: text('phone'),
-  email: text('email'),
   address: text('address'),
   createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
 }, (table) => ({
   nameIdx: index('idx_suppliers_name').on(table.name),
 }));
@@ -40,19 +42,44 @@ export const suppliers = sqliteTable('suppliers', {
 // Customers table
 export const customers = sqliteTable('customers', {
   id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  document: text('document').unique(),
+  firstName: text('first_name').notNull(),
+  lastName: text('last_name').notNull(),
+  email: text('email').notNull(),
   phone: text('phone'),
-  email: text('email'),
   address: text('address'),
-  birthDate: text('birth_date'), // YYYY-MM-DD format
+  cpf: text('cpf').unique(),
+  birthDate: text('birth_date'),
+  sex: text('sex').$type<'Masculino' | 'Feminino' | 'Outro'>(),
   isActive: integer('is_active', { mode: 'boolean' }).default(true),
   createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
 }, (table) => ({
-  nameIdx: index('idx_customers_name').on(table.name),
-  documentIdx: index('idx_customers_document').on(table.document),
+  nameIdx: index('idx_customers_name').on(table.firstName, table.lastName),
+  emailIdx: index('idx_customers_email').on(table.email),
+  cpfIdx: index('idx_customers_cpf').on(table.cpf),
   activeIdx: index('idx_customers_active').on(table.isActive),
+}));
+
+// Employees table
+export const employees = sqliteTable('employees', {
+  id: text('id').primaryKey(),
+  employeeCode: text('employee_code').notNull().unique(),
+  firstName: text('first_name').notNull(),
+  lastName: text('last_name').notNull(),
+  email: text('email').notNull(),
+  phone: text('phone'),
+  address: text('address'),
+  cpf: text('cpf').unique(),
+  role: text('role').notNull(),
+  isActive: integer('is_active', { mode: 'boolean' }).default(true),
+  createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
+}, (table) => ({
+  codeIdx: index('idx_employees_code').on(table.employeeCode),
+  nameIdx: index('idx_employees_name').on(table.firstName, table.lastName),
+  emailIdx: index('idx_employees_email').on(table.email),
+  roleIdx: index('idx_employees_role').on(table.role),
+  activeIdx: index('idx_employees_active').on(table.isActive),
 }));
 
 // Products table

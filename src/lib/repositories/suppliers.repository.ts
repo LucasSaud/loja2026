@@ -109,13 +109,3 @@ export const getSuppliersRepository = (): SuppliersRepository => {
   }
   return suppliersRepositoryInstance;
 };
-
-// Legacy export for compatibility
-export const suppliersRepository = {
-  create: (...args: any[]) => getSuppliersRepository().create(...args),
-  findById: (...args: any[]) => getSuppliersRepository().findById(...args),
-  findAll: (...args: any[]) => getSuppliersRepository().findAll(...args),
-  update: (...args: any[]) => getSuppliersRepository().update(...args),
-  delete: (...args: any[]) => getSuppliersRepository().delete(...args),
-  count: (...args: any[]) => getSuppliersRepository().count(...args)
-};
