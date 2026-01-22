@@ -2,12 +2,11 @@
 
 import { initializeDatabase } from '@/lib/database/sqlite';
 import { getProductsRepository } from '@/lib/repositories/products.repository';
-import { categoriesRepository } from '@/lib/repositories/categories.repository';
+import { getCategoriesRepository } from '@/lib/repositories/categories.repository';
 import { getCustomersRepository } from '@/lib/repositories/customers.repository';
 import { getSuppliersRepository } from '@/lib/repositories/suppliers.repository';
 import { getSalesRepository } from '@/lib/repositories/sales.repository';
 import { LegacyDataMapper } from './legacy.mapper';
-import type { Product, Customer, Supplier, Sale } from '@/lib/types';
 
 export interface MigrationResult {
   success: boolean;
@@ -28,13 +27,13 @@ export async function runMigration(): Promise<MigrationResult> {
   const startTime = Date.now();
   
   try {
-    // Extrair dados mock do arquivo data.tsx
-    const mockData = require('@/lib/data');
+    // Importar dados mock do novo arquivo
+    const { mockProducts, mockCustomers, mockSuppliers, mockSales } = require('@/lib/data/mock-data');
     
-    if (!mockData.mockProducts) {
+    if (!mockProducts) {
       throw new Error('Nenhum dado encontrado para migrar');
     }
-
+    
     // Inicializar database
     await initializeDatabase();
     
@@ -47,12 +46,12 @@ export async function runMigration(): Promise<MigrationResult> {
     };
 
     // Migrar categorias
-    const categoryData = LegacyDataMapper.extractCategories(mockData.mockProducts);
+    const categoryData = LegacyDataMapper.extractCategories(mockProducts);
     const categoryMap = new Map<string, string>();
     
     for (const category of categoryData) {
       try {
-        const createdCategory = await categoriesRepository.create(category as any);
+        const createdCategory = await getCategoriesRepository().create(category as any);
         categoryMap.set(category.name, createdCategory.id);
         results.categories++;
       } catch (error) {
@@ -61,7 +60,7 @@ export async function runMigration(): Promise<MigrationResult> {
     }
     
     // Migrar fornecedores
-    for (const supplier of mockData.mockSuppliers) {
+    for (const supplier of mockSuppliers) {
       try {
         const supplierData = LegacyDataMapper.mapSuppliers([supplier])[0];
         await getSuppliersRepository().create(supplierData as any);
@@ -73,9 +72,9 @@ export async function runMigration(): Promise<MigrationResult> {
     
     // Migrar produtos
     const productMap = new Map<string, string>();
-    for (let i = 0; i < mockData.mockProducts.length; i++) {
-      const productData = LegacyDataMapper.mapProducts(mockData.mockProducts, categoryMap)[i];
-      const legacyProduct = mockData.mockProducts[i];
+    for (let i = 0; i < mockProducts.length; i++) {
+      const productData = LegacyDataMapper.mapProducts(mockProducts, categoryMap)[i];
+      const legacyProduct = mockProducts[i];
       
       try {
         const createdProduct = await getProductsRepository().create(productData as any);
@@ -87,7 +86,7 @@ export async function runMigration(): Promise<MigrationResult> {
     }
     
     // Migrar clientes
-    for (const customerData of LegacyDataMapper.mapCustomers(mockData.mockCustomers)) {
+    for (const customerData of LegacyDataMapper.mapCustomers(mockCustomers)) {
       try {
         const createdCustomer = await getCustomersRepository().create(customerData as any);
         results.customers++;
@@ -97,7 +96,7 @@ export async function runMigration(): Promise<MigrationResult> {
     }
     
     // Migrar vendas
-    for (const sale of mockData.mockSales) {
+    for (const sale of mockSales) {
       try {
         const [saleData] = await LegacyDataMapper.mapSales([sale], new Map(), productMap);
         const itemsData = LegacyDataMapper.mapSaleItems([sale], new Map([[sale.id, 'temp-id']]), productMap);

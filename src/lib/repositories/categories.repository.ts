@@ -74,5 +74,12 @@ export class CategoriesRepository extends BaseSQLiteRepository<Category> {
   }
 }
 
-// Export singleton instance
-export const categoriesRepository = new CategoriesRepository();
+// Export factory function instead of singleton instance
+let categoriesRepositoryInstance: CategoriesRepository | null = null;
+
+export function getCategoriesRepository(): CategoriesRepository {
+  if (!categoriesRepositoryInstance) {
+    categoriesRepositoryInstance = new CategoriesRepository();
+  }
+  return categoriesRepositoryInstance;
+}
