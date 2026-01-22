@@ -279,6 +279,9 @@ export const getProductsRepository = (): ProductsRepository => {
   return productsRepositoryInstance;
 };
 
+// Export instance for convenience
+export const productsRepository = getProductsRepository();
+
 
 // Re-export other repositories that are commonly imported together
 export { customersRepository } from './customers.repository';

@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getProductsService } from '@/lib/services/products.service';
 import { createProductSchema, productSearchSchema } from '@/lib/schemas/validation';
 
+// Ensure database is initialized
+import '@/lib/database/init';
+
 // GET /api/products - Listar produtos
 export async function GET(request: NextRequest) {
   try {

@@ -25,6 +25,7 @@ import { EmployeeLoginDialog } from './components/employee-login-dialog';
 import { useData } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CashPaymentDialog } from './components/cash-payment-dialog';
+import { PixPaymentDialog } from '@/components/pix-payment-dialog';
 import {
   Dialog,
   DialogContent,
@@ -69,6 +70,7 @@ export default function PdvPage() {
   const [isFinalizeSaleDialogOpen, setIsFinalizeSaleDialogOpen] =
     useState(false);
   const [isCashPaymentDialogOpen, setIsCashPaymentDialogOpen] = useState(false);
+  const [isPixPaymentDialogOpen, setIsPixPaymentDialogOpen] = useState(false);
   const [saleType, setSaleType] = useState<'prazo' | 'parcelado'>('prazo');
   const [isInstructionsModalOpen, setIsInstructionsModalOpen] = useState(false);
   const [isCalculatorModalOpen, setIsCalculatorModalOpen] = useState(false);
@@ -196,15 +198,10 @@ export default function PdvPage() {
         setIsCashPaymentDialogOpen(true);
         return;
       }
-  
-      const defaultCustomer = allCustomersData.find(c => c.email === 'consumidor@final.com') || 
-                              { id: 'default', firstName: 'Consumidor', lastName: 'Final', email: 'consumidor@final.com', phoneNumber: '', address: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
-  
-      finishSale({
-          customer: defaultCustomer,
-          installments: 1,
-          paymentMethod: paymentMethod,
-      });
+      if (paymentMethod === 'PIX') {
+        setIsPixPaymentDialogOpen(true);
+        return;
+      }
   }
 
   useEffect(() => {
@@ -278,7 +275,7 @@ export default function PdvPage() {
     return cartItems.reduce((acc, item) => acc + item.quantity, 0);
   }, [cartItems]);
 
-  const finishSale = (
+  const finishSale = async (
     details: FinalizeSaleDetails
   ) => {
     if (cartItems.length === 0) {
@@ -314,22 +311,30 @@ export default function PdvPage() {
       cardNumber: details.cardNumber,
     };
 
-    addSale(saleData);
+    try {
+      await addSale(saleData);
 
-    let description = `Total de ${formatCurrency(
-        subtotal
-    )} em ${totalItems} itens.`;
+      let description = `Total de ${formatCurrency(
+          subtotal
+      )} em ${totalItems} itens.`;
 
-    description += ` Cliente: ${details.customer.firstName} ${details.customer.lastName}.`;
-    description += ` Pagamento: ${details.paymentMethod}${details.installments > 1 ? ` em ${details.installments}x` : ''}.`;
-    
-    toast({
-        title: 'Venda Finalizada!',
-        description: description,
-    });
+      description += ` Cliente: ${details.customer.firstName} ${details.customer.lastName}.`;
+      description += ` Pagamento: ${details.paymentMethod}${details.installments > 1 ? ` em ${details.installments}x` : ''}.`;
 
-    resetSaleState();
-    setLastAction('Venda finalizada. Caixa livre.');
+      toast({
+          title: 'Venda Finalizada!',
+          description: description,
+      });
+
+      resetSaleState();
+      setLastAction('Venda finalizada. Caixa livre.');
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Erro ao Criar Venda',
+        description: 'Não foi possível finalizar a venda. Tente novamente.',
+      });
+    }
   };
 
   const resetSaleState = () => {
@@ -410,8 +415,8 @@ export default function PdvPage() {
         subtotal={subtotal}
         customers={allCustomersData || []}
         saleType={saleType}
-        onConfirm={(details) => {
-          finishSale(details);
+        onConfirm={async (details) => {
+          await finishSale(details);
           setIsFinalizeSaleDialogOpen(false);
         }}
       />
@@ -419,10 +424,10 @@ export default function PdvPage() {
         isOpen={isCashPaymentDialogOpen}
         onOpenChange={setIsCashPaymentDialogOpen}
         total={subtotal}
-        onConfirm={(amountPaid) => {
-          const defaultCustomer = allCustomersData.find(c => c.email === 'consumidor@final.com') || 
+        onConfirm={async (amountPaid) => {
+          const defaultCustomer = allCustomersData.find(c => c.email === 'consumidor@final.com') ||
                                   { id: 'default', firstName: 'Consumidor', lastName: 'Final', email: 'consumidor@final.com', phoneNumber: '', address: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
-          finishSale({
+          await finishSale({
               customer: defaultCustomer,
               installments: 1,
               paymentMethod: 'Dinheiro',
@@ -433,7 +438,26 @@ export default function PdvPage() {
             description: `Valor pago: ${formatCurrency(amountPaid)}. Troco: ${formatCurrency(amountPaid - subtotal)}.`,
           });
         }}
-       />
+        />
+        <PixPaymentDialog
+          isOpen={isPixPaymentDialogOpen}
+          onOpenChange={setIsPixPaymentDialogOpen}
+          total={subtotal}
+          pixKeyType={config.pixKeyType}
+          pixKeyValue={config.pixKeyValue}
+          storeName={config.storeName}
+          storeCity={config.address?.split(',')[1]?.trim() || 'Cidade'}
+          onConfirm={async () => {
+            const defaultCustomer = allCustomersData.find(c => c.email === 'consumidor@final.com') ||
+                                    { id: 'default', firstName: 'Consumidor', lastName: 'Final', email: 'consumidor@final.com', phoneNumber: '', address: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
+            await finishSale({
+                customer: defaultCustomer,
+                installments: 1,
+                paymentMethod: 'PIX',
+            });
+            setIsPixPaymentDialogOpen(false);
+          }}
+        />
       <div className="flex h-screen w-full flex-col bg-slate-100 p-2 font-mono text-sm">
         {/* Top Bar */}
         <div className="relative flex items-center justify-between gap-4 rounded-t-lg bg-blue-800 p-2 text-white">

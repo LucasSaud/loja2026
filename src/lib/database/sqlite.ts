@@ -5,8 +5,13 @@ import path from 'path';
 
 let db: ReturnType<typeof drizzle> | null = null;
 let sqlite: Database.Database | null = null;
+let isInitialized = false;
 
 export async function initializeDatabase() {
+  if (isInitialized && db) {
+    return db;
+  }
+
   try {
     // Check for Tauri database first, then fall back to development database
     const tauriDbPath = path.join(process.cwd(), 'src-tauri', 'loja2026.db');
@@ -15,14 +20,12 @@ export async function initializeDatabase() {
     // Use Tauri database if it exists (when running in Tauri dev mode)
     const dbPath = require('fs').existsSync(tauriDbPath) ? tauriDbPath : devDbPath;
 
-    console.log('Initializing database at:', dbPath);
-
     // Create SQLite connection
     sqlite = new Database(dbPath);
-    
+
     // Enable foreign keys
     sqlite.pragma('foreign_keys = ON');
-    
+
     // Configure for performance
     sqlite.pragma('journal_mode = WAL');
     sqlite.pragma('synchronous = NORMAL');
@@ -33,7 +36,7 @@ export async function initializeDatabase() {
     // Create Drizzle instance
     db = drizzle(sqlite, { schema });
 
-    console.log('Database initialized successfully');
+    isInitialized = true;
     return db;
   } catch (error) {
     console.error('Failed to initialize database:', error);

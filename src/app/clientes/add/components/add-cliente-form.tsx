@@ -75,7 +75,6 @@ export function AddClienteForm() {
             title: 'Erro',
             description: 'Não foi possível adicionar o cliente.',
         });
-        console.error("Error adding customer:", error);
     }
   }
 

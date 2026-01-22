@@ -21,6 +21,8 @@ export const createProductSchema = z.object({
   color: z.string().min(1, 'Cor obrigatória').max(50, 'Cor muito longa'),
   size: z.string().min(1, 'Tamanho obrigatório').max(20, 'Tamanho muito longo'),
   material: z.string().max(100, 'Material muito longo').optional(),
+  categoryId: z.string().optional(),
+  supplierId: z.string().optional(),
   barcode: z.string().max(50, 'Código de barras muito longo').optional(),
   imageUrl: z.string().url('URL da imagem inválida').optional().or(z.literal('')),
 });

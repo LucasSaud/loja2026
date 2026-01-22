@@ -110,7 +110,6 @@ export function EditClienteForm({ customerId }: EditClienteFormProps) {
         title: 'Erro',
         description: 'Não foi possível atualizar os dados do cliente.',
       });
-      console.error('Error updating customer:', error);
     }
   }
 

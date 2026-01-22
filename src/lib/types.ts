@@ -90,9 +90,13 @@ export type Sale = {
     cardNumber?: string;
 };
 
+export type PixKeyType = 'email' | 'cpf' | 'cnpj' | 'telefone' | 'aleatoria';
+
 export type StoreConfig = {
   storeName: string;
   cnpj?: string;
   address?: string;
   phone?: string;
+  pixKeyType?: PixKeyType;
+  pixKeyValue?: string;
 };

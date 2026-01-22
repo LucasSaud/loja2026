@@ -127,7 +127,6 @@ export function AddProdutoForm() {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Ocorreu um erro desconhecido.';
       toast({ variant: 'destructive', title: "Erro", description: `Erro ao criar produto: ${errorMessage}` });
-      console.error('Error creating product:', error);
     }
   }
 

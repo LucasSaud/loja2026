@@ -81,7 +81,6 @@ export function AddFuncionarioForm() {
         title: 'Erro',
         description: 'Não foi possível adicionar o funcionário.',
       });
-      console.error('Error adding employee:', error);
     }
   }
 

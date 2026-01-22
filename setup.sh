@@ -252,9 +252,11 @@ populate_demo_data() {
         const Database = require('better-sqlite3');
         const db = new Database('${DATABASE_FILE}');
         try {
+            const stores = db.prepare('SELECT COUNT(*) as count FROM stores').get();
             const products = db.prepare('SELECT COUNT(*) as count FROM products').get();
             const customers = db.prepare('SELECT COUNT(*) as count FROM customers').get();
             const sales = db.prepare('SELECT COUNT(*) as count FROM sales').get();
+            console.log('Lojas:', stores.count);
             console.log('Produtos:', products.count);
             console.log('Clientes:', customers.count);
             console.log('Vendas:', sales.count);
@@ -285,10 +287,12 @@ verify_system() {
         const db = new Database('${DATABASE_FILE}');
         try {
             // Test basic queries
+            const store = db.prepare('SELECT * FROM stores LIMIT 1').get();
             const product = db.prepare('SELECT * FROM products LIMIT 1').get();
             const customer = db.prepare('SELECT * FROM customers LIMIT 1').get();
             const sale = db.prepare('SELECT * FROM sales LIMIT 1').get();
 
+            if (!store) throw new Error('Nenhuma loja configurada');
             if (!product) throw new Error('Nenhum produto encontrado');
             if (!customer) throw new Error('Nenhum cliente encontrado');
             if (!sale) throw new Error('Nenhuma venda encontrada');
@@ -314,9 +318,11 @@ verify_system() {
         const db = new Database('${DATABASE_FILE}');
         try {
             // Check foreign key constraints
+            const storeExists = db.prepare('SELECT COUNT(*) as count FROM stores').get().count > 0;
             const orphanedSales = db.prepare('SELECT COUNT(*) as count FROM sales WHERE customer_id NOT IN (SELECT id FROM customers)').get();
             const orphanedItems = db.prepare('SELECT COUNT(*) as count FROM sale_items WHERE sale_id NOT IN (SELECT id FROM sales) OR product_id NOT IN (SELECT id FROM products)').get();
 
+            if (!storeExists) throw new Error('Nenhuma loja configurada');
             if (orphanedSales.count > 0) throw new Error('Vendas com clientes inexistentes');
             if (orphanedItems.count > 0) throw new Error('Itens de venda com referências inválidas');
 
@@ -382,6 +388,7 @@ main() {
     log_success "Sistema PDV 100% funcional!"
     echo ""
     log_info "📊 Dados Demo Incluídos:"
+    echo "   • 1 Loja configurada (Fashion Store PDV) com PIX: telefone (16996509803)"
     echo "   • 5 Produtos (camisetas, calças, vestidos, tênis, jaquetas)"
     echo "   • 3 Clientes (João Silva, Maria Santos, Consumidor Final)"
     echo "   • 2 Funcionários (Carlos Pereira, Ana Oliveira)"

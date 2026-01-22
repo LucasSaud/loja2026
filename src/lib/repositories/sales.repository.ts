@@ -2,7 +2,7 @@ import { BaseSQLiteRepository } from './sqlite.repository';
 import { RepositoryError, NotFoundError, BaseEntity } from './base.repository';
 import { sales, saleItems, products, customers } from '../database/schema';
 import { getDatabase } from '../database/sqlite';
-import { eq, and, like, desc, asc, sum, sql, SQL, SQLWrapper, gte, lte } from 'drizzle-orm';
+import { eq, and, like, desc, asc, sum, sql, SQL, SQLWrapper, gte, lte, count } from 'drizzle-orm';
 
 // Sale type definition
 export interface Sale extends BaseEntity {
@@ -325,22 +325,22 @@ export class SalesRepository extends BaseSQLiteRepository<Sale> {
   // Get sales summary (total sales by date)
   async getSalesSummary(startDate?: Date, endDate?: Date): Promise<any> {
     try {
-      let conditions = [];
+      const conditions: SQLWrapper[] = [];
 
       if (startDate) {
-        conditions.push(this.table.createdAt >= startDate);
+        conditions.push(gte(this.table.createdAt, startDate));
       }
 
       if (endDate) {
-        conditions.push(this.table.createdAt <= endDate);
+        conditions.push(lte(this.table.createdAt, endDate));
       }
 
-      const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+      const whereClause = conditions.length > 0 ? and(...conditions) : sql`1 = 1`;
 
       const result = await this.db
         .select({
           totalSales: sum(this.table.total),
-          count: require('drizzle-orm').count(),
+          count: sql<number>`COUNT(*)`.as('count'),
         })
         .from(this.table)
         .where(whereClause);

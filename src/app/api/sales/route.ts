@@ -106,6 +106,8 @@ export async function POST(request: NextRequest) {
 
     const validatedData = validationResult.data;
 
+    const db = await initializeDatabase();
+
     // Validar itens e calcular totais
     let subtotal = 0;
     const itemsToInsert = [];

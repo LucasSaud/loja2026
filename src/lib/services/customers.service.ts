@@ -2,12 +2,14 @@ import { getCustomersRepository, CustomersRepository, Customer, CustomerSearchFi
 import { RepositoryError, NotFoundError } from '../repositories/base.repository';
 
 export interface CreateCustomerData {
-  name: string;
-  document?: string;
+  firstName: string;
+  lastName: string;
+  cpf?: string;
   phone?: string;
   email?: string;
   address?: string;
   birthDate?: string; // YYYY-MM-DD format
+  sex?: 'Masculino' | 'Feminino' | 'Outro';
 }
 
 export interface UpdateCustomerData extends Partial<CreateCustomerData> {
@@ -31,10 +33,12 @@ export class CustomersService {
 
   async create(data: CreateCustomerData): Promise<Customer> {
     try {
+      const fullName = `${data.firstName} ${data.lastName}`;
+
       // Validate document uniqueness if provided
-      if (data.document) {
-        await this.validateDocumentUniqueness(data.document);
-        if (!this.isValidCPF(data.document)) {
+      if (data.cpf) {
+        await this.validateDocumentUniqueness(data.cpf);
+        if (!this.isValidCPF(data.cpf)) {
           throw new RepositoryError('CPF inválido', 'INVALID_CPF_ERROR');
         }
       }
@@ -51,12 +55,14 @@ export class CustomersService {
 
       const customerData = {
         id: crypto.randomUUID(),
-        name: data.name.trim(),
-        document: data.document?.trim() || '',
+        firstName: data.firstName.trim(),
+        lastName: data.lastName.trim(),
+        cpf: data.cpf?.trim() || '',
         phone: data.phone?.trim() || '',
         email: data.email?.trim() || '',
         address: data.address?.trim() || '',
         birthDate: data.birthDate || '',
+        sex: data.sex || undefined,
         isActive: true,
         createdAt: new Date(),
         updatedAt: new Date()
@@ -66,7 +72,7 @@ export class CustomersService {
       return result;
     } catch (error) {
       if (error instanceof RepositoryError) throw error;
-      throw new RepositoryError(`Falha ao criar cliente: ${data.name}`, 'CREATE_CUSTOMER_ERROR', error);
+      throw new RepositoryError(`Falha ao criar cliente: ${data.firstName} ${data.lastName}`, 'CREATE_CUSTOMER_ERROR', error);
     }
   }
 
@@ -88,9 +94,9 @@ export class CustomersService {
       const existingCustomer = await this.getById(id);
 
       // Validate document uniqueness if being changed
-      if (data.document && data.document !== existingCustomer.document) {
-        await this.validateDocumentUniqueness(data.document);
-        if (!this.isValidCPF(data.document)) {
+      if (data.cpf && data.cpf !== existingCustomer.cpf) {
+        await this.validateDocumentUniqueness(data.cpf);
+        if (!this.isValidCPF(data.cpf)) {
           throw new RepositoryError('CPF inválido', 'INVALID_CPF_ERROR');
         }
       }

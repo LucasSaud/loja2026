@@ -5,12 +5,14 @@ import { eq, and, like, or, desc, asc } from 'drizzle-orm';
 
 // Customer type definition
 export interface Customer extends BaseEntity {
-  name: string;
-  document?: string;
+  firstName: string;
+  lastName: string;
+  cpf?: string;
   phone?: string;
   email?: string;
   address?: string;
   birthDate?: string; // YYYY-MM-DD format
+  sex?: 'Masculino' | 'Feminino' | 'Outro';
   isActive: boolean;
   updatedAt?: Date;
 }
@@ -39,8 +41,8 @@ export class CustomersRepository extends BaseSQLiteRepository<Customer> {
         .from(this.table)
         .where(conditions) as any;
 
-      // Default ordering by name
-      query = query.orderBy(asc(this.table.name));
+      // Default ordering by firstName then lastName
+      query = query.orderBy(asc(this.table.firstName), asc(this.table.lastName));
 
       // Apply pagination
       if (options.limit) {
@@ -56,18 +58,18 @@ export class CustomersRepository extends BaseSQLiteRepository<Customer> {
     }
   }
 
-  // Find by document (CPF/CNPJ)
-  async findByDocument(document: string): Promise<Customer | null> {
+  // Find by document (CPF)
+  async findByDocument(cpf: string): Promise<Customer | null> {
     try {
       const result = await this.db
         .select()
         .from(this.table)
-        .where(eq(this.table.document, document))
+        .where(eq(this.table.cpf, cpf))
         .limit(1);
 
       return (result as Customer[])[0] || null;
     } catch (error) {
-      throw new RepositoryError(`Failed to find customer by document: ${document}`, 'FIND_BY_DOCUMENT_ERROR', error);
+      throw new RepositoryError(`Failed to find customer by document: ${cpf}`, 'FIND_BY_DOCUMENT_ERROR', error);
     }
   }
 
@@ -75,19 +77,29 @@ export class CustomersRepository extends BaseSQLiteRepository<Customer> {
   async findByPhone(phone: string): Promise<Customer | null> {
     try {
       const result = await this.db
-        .update(this.table)
-        .set({ isActive: true })
-        .where(eq(this.table.id, id))
-        .returning();
+        .select()
+        .from(this.table)
+        .where(eq(this.table.phone, phone))
+        .limit(1);
 
-      if (!result || result.length === 0) {
-        throw new NotFoundError('Customer', id);
-      }
-
-      return result[0] as Customer;
+      return (result as Customer[])[0] || null;
     } catch (error) {
-      if (error instanceof NotFoundError) throw error;
-      throw new RepositoryError(`Failed to deactivate customer: ${id}`, 'DEACTIVATE_ERROR', error);
+      throw new RepositoryError(`Failed to find customer by phone: ${phone}`, 'FIND_BY_PHONE_ERROR', error);
+    }
+  }
+
+  // Find by email
+  async findByEmail(email: string): Promise<Customer | null> {
+    try {
+      const result = await this.db
+        .select()
+        .from(this.table)
+        .where(eq(this.table.email, email))
+        .limit(1);
+
+      return (result as Customer[])[0] || null;
+    } catch (error) {
+      throw new RepositoryError(`Failed to find customer by email: ${email}`, 'FIND_BY_EMAIL_ERROR', error);
     }
   }
 
@@ -103,11 +115,11 @@ export class CustomersRepository extends BaseSQLiteRepository<Customer> {
         .where(eq(this.table.id, id))
         .returning();
 
-      if (!result[0]) {
+      if (!result) {
         throw new NotFoundError('Customer', id);
       }
 
-      return result[0] as Customer;
+      return (result as Customer[])[0];
     } catch (error) {
       if (error instanceof NotFoundError) throw error;
       throw new RepositoryError(`Failed to activate customer: ${id}`, 'ACTIVATE_ERROR', error);
@@ -126,14 +138,15 @@ export class CustomersRepository extends BaseSQLiteRepository<Customer> {
     if (filters.query) {
       const searchTerm = `%${filters.query}%`;
       conditions.push(or(
-        like(this.table.name, searchTerm),
+        like(this.table.firstName, searchTerm),
+        like(this.table.lastName, searchTerm),
         like(this.table.email, searchTerm),
         like(this.table.address, searchTerm)
       ));
     }
 
     if (filters.document) {
-      conditions.push(eq(this.table.document, filters.document));
+      conditions.push(eq(this.table.cpf, filters.document));
     }
 
     if (filters.phone) {

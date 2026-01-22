@@ -144,7 +144,6 @@ export function EditProdutoForm({ productId }: EditProdutoFormProps) {
         title: 'Erro',
         description: `Erro ao atualizar produto: ${errorMessage}`,
       });
-      console.error('Error updating product:', error);
     }
   }
 

@@ -9,6 +9,8 @@ export const stores = sqliteTable('stores', {
   phone: text('phone'),
   email: text('email'),
   address: text('address'),
+  pixKeyType: text('pix_key_type').$type<'email' | 'cpf' | 'cnpj' | 'telefone' | 'aleatoria'>(),
+  pixKeyValue: text('pix_key_value'),
   createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
 }, (table) => ({
   nameIdx: index('idx_stores_name').on(table.name),

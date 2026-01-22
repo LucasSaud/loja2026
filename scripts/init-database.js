@@ -15,6 +15,19 @@ const DB_FILE = path.join(DB_DIR, 'loja2026.db');
 
 // Demo data - extracted from src/lib/data.tsx
 const demoData = {
+  stores: [
+    {
+      id: 'store-1',
+      name: 'Fashion Store PDV',
+      document: '12345678000100',
+      phone: '1122334455',
+      email: 'contato@fashionstore.com',
+      address: 'Rua das Compras, 100, São Paulo - SP',
+      pixKeyType: 'telefone',
+      pixKeyValue: '16996509803'
+    }
+  ],
+
   categories: [
     { id: 'cat-1', name: 'Camisetas', color: '#3b82f6' },
     { id: 'cat-2', name: 'Calças', color: '#10b981' },
@@ -77,27 +90,6 @@ const demoData = {
       cpf: null,
       birthDate: null,
       sex: null
-    }
-  ],
-
-  employees: [
-    {
-      id: 'emp-1',
-      name: 'Carlos Pereira',
-      document: '11122233344',
-      phone: '31977776666',
-      email: 'carlos.p@email.com',
-      role: 'Vendedor',
-      address: 'Rua das Flores, 123, Belo Horizonte - MG'
-    },
-    {
-      id: 'emp-2',
-      name: 'Ana Oliveira',
-      document: '55566677788',
-      phone: '41966665555',
-      email: 'ana.o@email.com',
-      role: 'Gerente',
-      address: 'Avenida do Sol, 456, Curitiba - PR'
     }
   ],
 
@@ -261,6 +253,8 @@ CREATE TABLE IF NOT EXISTS stores (
   phone TEXT,
   email TEXT,
   address TEXT,
+  pix_key_type TEXT,
+  pix_key_value TEXT,
   created_at INTEGER NOT NULL
 );
 
@@ -454,9 +448,30 @@ function initializeDatabase() {
     // Create schema
     console.log('📋 Criando schema do banco...');
     db.exec(schemaSQL);
-    console.log('✅ Schema criado com sucesso');
+
+    // Add PIX columns to existing stores table if they don't exist
+    const tableInfo = db.prepare('PRAGMA table_info(stores)').all();
+    const hasPixKeyType = tableInfo.some(col => col.name === 'pix_key_type');
+    const hasPixKeyValue = tableInfo.some(col => col.name === 'pix_key_value');
+
+    if (!hasPixKeyType) {
+      db.exec('ALTER TABLE stores ADD COLUMN pix_key_type TEXT');
+      console.log('✅ Coluna pix_key_type adicionada');
+    }
+
+    if (!hasPixKeyValue) {
+      db.exec('ALTER TABLE stores ADD COLUMN pix_key_value TEXT');
+      console.log('✅ Coluna pix_key_value adicionada');
+    }
+
+    console.log('✅ Schema criado/atualizado com sucesso');
 
     // Prepare insert statements
+    const insertStore = db.prepare(`
+      INSERT OR IGNORE INTO stores (id, name, document, phone, email, address, pix_key_type, pix_key_value, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
     const insertCategory = db.prepare(`
       INSERT OR IGNORE INTO categories (id, name, color, created_at)
       VALUES (?, ?, ?, ?)
@@ -496,6 +511,12 @@ function initializeDatabase() {
     const now = getCurrentTimestamp();
 
     console.log('📦 Populando dados demo...');
+
+    // Stores
+    console.log('  • Inserindo dados da loja...');
+    demoData.stores.forEach(store => {
+      insertStore.run(store.id, store.name, store.document, store.phone, store.email, store.address, store.pixKeyType, store.pixKeyValue, now);
+    });
 
     // Categories
     console.log('  • Inserindo categorias...');
@@ -602,6 +623,7 @@ function initializeDatabase() {
     });
 
     // Verify data insertion
+    const storeCount = db.prepare('SELECT COUNT(*) as count FROM stores').get().count;
     const productCount = db.prepare('SELECT COUNT(*) as count FROM products').get().count;
     const customerCount = db.prepare('SELECT COUNT(*) as count FROM customers').get().count;
     const employeeCount = db.prepare('SELECT COUNT(*) as count FROM employees').get().count;
@@ -609,6 +631,7 @@ function initializeDatabase() {
     const saleCount = db.prepare('SELECT COUNT(*) as count FROM sales').get().count;
 
     console.log('✅ Dados demo populados:');
+    console.log(`   - ${storeCount} loja(s)`);
     console.log(`   - ${productCount} produtos`);
     console.log(`   - ${customerCount} clientes`);
     console.log(`   - ${employeeCount} funcionários`);

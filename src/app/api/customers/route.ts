@@ -73,12 +73,14 @@ export async function POST(request: NextRequest) {
     const customersService = getCustomersService();
 
     const result = await customersService.create({
-      name: `${validatedData.firstName.trim()} ${validatedData.lastName.trim()}`,
-      document: validatedData.cpf,
+      firstName: validatedData.firstName.trim(),
+      lastName: validatedData.lastName.trim(),
+      cpf: validatedData.cpf,
       phone: validatedData.phone,
       email: validatedData.email,
       address: validatedData.address,
-      birthDate: validatedData.birthDate
+      birthDate: validatedData.birthDate,
+      sex: validatedData.sex
     });
 
     return NextResponse.json({

@@ -16,6 +16,8 @@ export interface CreateProductData {
   color: string;
   size: string;
   material?: string;
+  categoryId?: string;
+  supplierId?: string;
   barcode?: string;
   imageUrl?: string;
 }

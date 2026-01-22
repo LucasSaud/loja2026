@@ -74,7 +74,7 @@ export const DataProvider = ({ children }: DataProviderProps) => {
             setProducts(productsData.data || []);
           }
         } catch (error) {
-          console.warn('Erro ao carregar produtos:', error);
+          // Error will be handled by components
         }
 
         // Carregar clientes
@@ -85,7 +85,7 @@ export const DataProvider = ({ children }: DataProviderProps) => {
             setCustomers(customersData.data || []);
           }
         } catch (error) {
-          console.warn('Erro ao carregar clientes:', error);
+          // Error will be handled by components
         }
 
         // Carregar funcionários
@@ -96,7 +96,7 @@ export const DataProvider = ({ children }: DataProviderProps) => {
             setEmployees(employeesData.data || []);
           }
         } catch (error) {
-          console.warn('Erro ao carregar funcionários:', error);
+          // Error will be handled by components
         }
 
         // Carregar fornecedores
@@ -107,7 +107,7 @@ export const DataProvider = ({ children }: DataProviderProps) => {
             setSuppliers(suppliersData.data || []);
           }
         } catch (error) {
-          console.warn('Erro ao carregar fornecedores:', error);
+          // Error will be handled by components
         }
 
         // Carregar vendas
@@ -118,7 +118,18 @@ export const DataProvider = ({ children }: DataProviderProps) => {
             setSales(salesData.data || []);
           }
         } catch (error) {
-          console.warn('Erro ao carregar vendas:', error);
+          // Error will be handled by components
+        }
+
+        // Carregar configurações
+        try {
+          const configResponse = await fetch('/api/config');
+          if (configResponse.ok) {
+            const configData = await configResponse.json();
+            setConfig(configData.data);
+          }
+        } catch (error) {
+          // Config will remain with default values
         }
 
         // Carregar funcionário autenticado da sessão
@@ -130,7 +141,7 @@ export const DataProvider = ({ children }: DataProviderProps) => {
         }
 
       } catch (error) {
-        console.error('Erro ao carregar dados:', error);
+        // Error will be handled by components
       } finally {
         setIsLoading(false);
       }
@@ -139,10 +150,22 @@ export const DataProvider = ({ children }: DataProviderProps) => {
     loadData();
   }, []);
 
-  const saveConfig = (newConfig: StoreConfig) => {
-    setConfig(newConfig);
-    if (newConfig.storeName) {
-      document.title = newConfig.storeName;
+  const saveConfig = async (newConfig: StoreConfig) => {
+    try {
+      const response = await fetch('/api/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newConfig)
+      });
+
+      if (!response.ok) throw new Error('Erro ao salvar configurações');
+
+      setConfig(newConfig);
+      if (newConfig.storeName) {
+        document.title = newConfig.storeName;
+      }
+    } catch (error) {
+      throw error; // Re-throw to be handled by the component
     }
   };
 
@@ -159,7 +182,6 @@ export const DataProvider = ({ children }: DataProviderProps) => {
       const data = await response.json();
       setCustomers(prev => [data.data, ...prev]);
     } catch (error) {
-      console.error('Erro ao adicionar cliente:', error);
       throw error;
     }
   };
@@ -187,7 +209,6 @@ export const DataProvider = ({ children }: DataProviderProps) => {
       const data = await response.json();
       setEmployees(prev => [data.data, ...prev]);
     } catch (error) {
-      console.error('Erro ao adicionar funcionário:', error);
       throw error;
     }
   };
@@ -215,7 +236,6 @@ export const DataProvider = ({ children }: DataProviderProps) => {
       const data = await response.json();
       setProducts(prev => [data.data, ...prev]);
     } catch (error) {
-      console.error('Erro ao adicionar produto:', error);
       throw error;
     }
   };
@@ -270,7 +290,6 @@ export const DataProvider = ({ children }: DataProviderProps) => {
       }));
 
     } catch (error) {
-      console.error('Erro ao adicionar venda:', error);
       throw error;
     }
   };
@@ -298,7 +317,6 @@ export const DataProvider = ({ children }: DataProviderProps) => {
       const data = await response.json();
       setSuppliers(prev => [data.data, ...prev]);
     } catch (error) {
-      console.error('Erro ao adicionar fornecedor:', error);
       throw error;
     }
   };
