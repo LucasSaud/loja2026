@@ -2,7 +2,7 @@ import { BaseSQLiteRepository } from './sqlite.repository';
 import { RepositoryError, NotFoundError, BaseEntity } from './base.repository';
 import { sales, saleItems, products, customers } from '../database/schema';
 import { getDatabase } from '../database/sqlite';
-import { eq, and, like, desc, asc, sum, sql } from 'drizzle-orm';
+import { eq, and, like, desc, asc, sum, sql, SQL, SQLWrapper, gte, lte } from 'drizzle-orm';
 
 // Sale type definition
 export interface Sale extends BaseEntity {
@@ -29,10 +29,27 @@ export interface SaleItem extends BaseEntity {
   total: number;
 }
 
+// Product info for sale items
+interface ProductInfo {
+  id: string;
+  name: string;
+  sku: string;
+  salePrice: number;
+}
+
+// Customer info for sales
+interface CustomerInfo {
+  id: string;
+  name: string;
+  document?: string;
+  phone?: string;
+  email?: string;
+}
+
 // Sale with items
 export interface SaleWithItems extends Sale {
-  items: (SaleItem & { product?: any })[];
-  customer?: any;
+  items: (SaleItem & { product?: ProductInfo })[];
+  customer?: CustomerInfo;
 }
 
 // Search filters for sales
@@ -351,19 +368,19 @@ export class SalesRepository extends BaseSQLiteRepository<Sale> {
     }
 
     if (filters.startDate) {
-      conditions.push(this.table.createdAt >= filters.startDate);
+      conditions.push(gte(this.table.createdAt, filters.startDate));
     }
 
     if (filters.endDate) {
-      conditions.push(this.table.createdAt <= filters.endDate);
+      conditions.push(lte(this.table.createdAt, filters.endDate));
     }
 
     if (filters.minTotal) {
-      conditions.push(this.table.total >= filters.minTotal);
+      conditions.push(gte(this.table.total, filters.minTotal));
     }
 
     if (filters.maxTotal) {
-      conditions.push(this.table.total <= filters.maxTotal);
+      conditions.push(lte(this.table.total, filters.maxTotal));
     }
 
     return conditions.length > 0 ? and(...conditions) : eq(this.table.id, this.table.id);

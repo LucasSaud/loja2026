@@ -6,6 +6,8 @@ import { DataProvider, useData } from '@/lib/data';
 import { useEffect } from 'react';
 import { ThemeProvider } from 'next-themes';
 import { useRouter, usePathname } from 'next/navigation';
+import { ErrorBoundary } from '@/components/ui/error-boundary';
+import { APIErrorHandler } from '@/lib/error-handler';
 
 function AppDynamicTitle() {
   const { config } = useData();
@@ -65,10 +67,18 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
         >
-          <DataProvider>
-            <AppDynamicTitle />
-            <LayoutComponent>{children}</LayoutComponent>
-          </DataProvider>
+          <ErrorBoundary
+            onError={(error, errorInfo) => {
+              // Log to error reporting service in production
+              console.error('Application Error:', error, errorInfo);
+            }}
+          >
+            <DataProvider>
+              <APIErrorHandler />
+              <AppDynamicTitle />
+              <LayoutComponent>{children}</LayoutComponent>
+            </DataProvider>
+          </ErrorBoundary>
         </ThemeProvider>
         <Toaster />
       </body>

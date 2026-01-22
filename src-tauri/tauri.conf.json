@@ -4,10 +4,10 @@
   "version": "1.0.0",
   "identifier": "com.loja2026.pdv",
   "build": {
-    "beforeBuildCommand": "npm run build",
-    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": null,
+    "beforeDevCommand": null,
     "devUrl": "http://localhost:9002",
-    "frontendDist": "../.next"
+    "frontendDist": null
   },
   "app": {
     "security": {

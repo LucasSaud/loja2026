@@ -11,3 +11,4 @@ node_modules
 *.sqlite3
 *.sqlite-wal
 *.sqlite-shm
+/src-tauri/target

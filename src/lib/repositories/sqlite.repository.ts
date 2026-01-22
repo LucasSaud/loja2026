@@ -4,13 +4,16 @@ import { getDatabase } from '../database/sqlite';
 
 // Generic SQLite repository implementation
 export abstract class BaseSQLiteRepository<T extends BaseEntity> implements IBaseRepository<T> {
-  protected db = getDatabase();
   protected tableName: string;
   protected table: any;
 
   constructor(tableName: string, table: any) {
     this.tableName = tableName;
     this.table = table;
+  }
+
+  protected get db() {
+    return getDatabase();
   }
 
   async create(data: Omit<T, keyof BaseEntity>): Promise<T> {

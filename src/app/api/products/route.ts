@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { initializeDatabase } from '@/lib/database/sqlite';
-import { products } from '@/lib/database/schema';
-import { eq, like, asc, or } from 'drizzle-orm';
+import { getProductsService } from '@/lib/services/products.service';
 import { createProductSchema, productSearchSchema } from '@/lib/schemas/validation';
 
 // GET /api/products - Listar produtos
@@ -23,43 +21,28 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const { search, limit, offset } = validationResult.data;
+    const { search, limit = 50, offset = 0 } = validationResult.data;
 
-    const db = await initializeDatabase();
+    const productsService = getProductsService();
 
-    let result;
+    // Build filters for service
+    const filters = search ? {
+      query: search.trim()
+    } : {};
 
-    // Aplicar busca se fornecida (agora seguro com validação)
-    if (search && search.trim()) {
-      const searchTerm = search.trim();
-      result = await db
-        .select()
-        .from(products)
-        .where(
-          or(
-            like(products.name, `%${searchTerm}%`),
-            like(products.sku, `%${searchTerm}%`)
-          )
-        )
-        .orderBy(asc(products.name))
-        .limit(limit)
-        .offset(offset);
-    } else {
-      result = await db
-        .select()
-        .from(products)
-        .orderBy(asc(products.name))
-        .limit(limit)
-        .offset(offset);
-    }
+    const { products, total } = await productsService.search({
+      filters,
+      pagination: { limit, offset }
+    });
 
     return NextResponse.json({
       success: true,
-      data: result,
+      data: products,
       pagination: {
         limit,
         offset,
-        count: result.length
+        count: products.length,
+        total
       }
     });
 
@@ -87,40 +70,56 @@ export async function POST(request: NextRequest) {
     }
 
     const validatedData = validationResult.data;
+    const productsService = getProductsService();
 
-    const db = await initializeDatabase();
-
-    const result = await db.insert(products).values({
-      id: crypto.randomUUID(),
-      name: validatedData.name.trim(),
-      sku: validatedData.sku?.trim() || `PROD-${Date.now()}`,
-      description: validatedData.description?.trim() || '',
+    const result = await productsService.create({
+      name: validatedData.name,
+      sku: validatedData.sku,
+      description: validatedData.description,
       costPrice: validatedData.costPrice,
       salePrice: validatedData.salePrice,
       stock: validatedData.stock,
       minStock: validatedData.minStock,
-      brand: validatedData.brand.trim(),
+      brand: validatedData.brand,
       gender: validatedData.gender,
-      color: validatedData.color.trim(),
-      size: validatedData.size.trim(),
-      material: validatedData.material?.trim() || '',
-      categoryId: '', // TODO: implementar categorias
-      supplierId: '', // TODO: implementar suppliers lookup
-      barcode: validatedData.barcode?.trim() || '',
-      imageUrl: validatedData.imageUrl?.trim() || '',
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    }).returning();
+      color: validatedData.color,
+      size: validatedData.size,
+      material: validatedData.material,
+      barcode: validatedData.barcode,
+      imageUrl: validatedData.imageUrl
+    });
 
     return NextResponse.json({
       success: true,
-      data: result[0],
+      data: result,
       message: 'Produto criado com sucesso'
     }, { status: 201 });
 
   } catch (error) {
     console.error('Erro ao criar produto:', error);
+
+    // Handle specific service errors
+    if (error instanceof Error) {
+      if (error.message.includes('DUPLICATE_SKU_ERROR')) {
+        return NextResponse.json(
+          { error: 'SKU já existe' },
+          { status: 409 }
+        );
+      }
+      if (error.message.includes('DUPLICATE_BARCODE_ERROR')) {
+        return NextResponse.json(
+          { error: 'Código de barras já existe' },
+          { status: 409 }
+        );
+      }
+      if (error.message.includes('SUPPLIER_NOT_FOUND_ERROR')) {
+        return NextResponse.json(
+          { error: 'Fornecedor não encontrado' },
+          { status: 400 }
+        );
+      }
+    }
+
     return NextResponse.json(
       { error: 'Erro interno ao criar produto' },
       { status: 500 }

@@ -39,18 +39,18 @@ export interface QueryOptions {
 // Database port interface (for dependency injection)
 export interface IDatabasePort {
   // Transaction support
-  transaction<T>(callback: (tx: any) => Promise<T>): Promise<T>;
-  
+  transaction<T>(callback: (tx: unknown) => Promise<T>): Promise<T>;
+
   // Raw query execution
-  query(sql: string, params?: any[]): Promise<any[]>;
-  queryOne(sql: string, params?: any[]): Promise<any>;
-  
+  query(sql: string, params?: unknown[]): Promise<unknown[]>;
+  queryOne(sql: string, params?: unknown[]): Promise<unknown>;
+
   // Prepared statements
-  prepare(sql: string): any;
-  
+  prepare(sql: string): unknown;
+
   // Health check
   healthCheck(): Promise<boolean>;
-  
+
   // Backup and restore
   backup(path: string): Promise<void>;
   restore(path: string): Promise<void>;
@@ -61,7 +61,7 @@ export class RepositoryError extends Error {
   constructor(
     message: string,
     public readonly code: string,
-    public readonly details?: any
+    public readonly details?: unknown
   ) {
     super(message);
     this.name = 'RepositoryError';
@@ -69,14 +69,14 @@ export class RepositoryError extends Error {
 }
 
 export class DatabaseConnectionError extends RepositoryError {
-  constructor(message: string, details?: any) {
+  constructor(message: string, details?: unknown) {
     super(message, 'DATABASE_CONNECTION_ERROR', details);
     this.name = 'DatabaseConnectionError';
   }
 }
 
 export class ValidationError extends RepositoryError {
-  constructor(message: string, details?: any) {
+  constructor(message: string, details?: unknown) {
     super(message, 'VALIDATION_ERROR', details);
     this.name = 'ValidationError';
   }

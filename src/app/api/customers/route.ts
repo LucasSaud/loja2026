@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { initializeDatabase } from '@/lib/database/sqlite';
-import { customers } from '@/lib/database/schema';
-import { eq, like, asc, or } from 'drizzle-orm';
+import { getCustomersService } from '@/lib/services/customers.service';
 import { createCustomerSchema, customerSearchSchema } from '@/lib/schemas/validation';
 
 // GET /api/customers - Listar clientes
@@ -23,44 +21,28 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const { search, limit, offset } = validationResult.data;
+    const { search, limit = 50, offset = 0 } = validationResult.data;
 
-    const db = await initializeDatabase();
+    const customersService = getCustomersService();
 
-    let result;
+    // Build filters for service
+    const filters = search ? {
+      query: search.trim()
+    } : {};
 
-    // Aplicar busca se fornecida (agora seguro com validação)
-    if (search && search.trim()) {
-      const searchTerm = search.trim();
-      result = await db
-        .select()
-        .from(customers)
-        .where(
-          or(
-            like(customers.firstName, `%${searchTerm}%`),
-            like(customers.lastName, `%${searchTerm}%`),
-            like(customers.email, `%${searchTerm}%`)
-          )
-        )
-        .orderBy(asc(customers.firstName))
-        .limit(limit)
-        .offset(offset);
-    } else {
-      result = await db
-        .select()
-        .from(customers)
-        .orderBy(asc(customers.firstName))
-        .limit(limit)
-        .offset(offset);
-    }
+    const { customers, total } = await customersService.search({
+      filters,
+      pagination: { limit, offset }
+    });
 
     return NextResponse.json({
       success: true,
-      data: result,
+      data: customers,
       pagination: {
         limit,
         offset,
-        count: result.length
+        count: customers.length,
+        total
       }
     });
 
@@ -88,32 +70,48 @@ export async function POST(request: NextRequest) {
     }
 
     const validatedData = validationResult.data;
+    const customersService = getCustomersService();
 
-    const db = await initializeDatabase();
-
-    const result = await db.insert(customers).values({
-      id: crypto.randomUUID(),
-      firstName: validatedData.firstName.trim(),
-      lastName: validatedData.lastName.trim(),
-      email: validatedData.email.trim().toLowerCase(),
-      phone: validatedData.phone?.trim() || null,
-      address: validatedData.address?.trim() || null,
-      cpf: validatedData.cpf?.trim() || null,
-      birthDate: validatedData.birthDate || null,
-      sex: validatedData.sex || null,
-      isActive: true,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    }).returning();
+    const result = await customersService.create({
+      name: `${validatedData.firstName.trim()} ${validatedData.lastName.trim()}`,
+      document: validatedData.cpf,
+      phone: validatedData.phone,
+      email: validatedData.email,
+      address: validatedData.address,
+      birthDate: validatedData.birthDate
+    });
 
     return NextResponse.json({
       success: true,
-      data: result[0],
+      data: result,
       message: 'Cliente criado com sucesso'
     }, { status: 201 });
 
   } catch (error) {
     console.error('Erro ao criar cliente:', error);
+
+    // Handle specific service errors
+    if (error instanceof Error) {
+      if (error.message.includes('DUPLICATE_DOCUMENT_ERROR')) {
+        return NextResponse.json(
+          { error: 'CPF já cadastrado' },
+          { status: 409 }
+        );
+      }
+      if (error.message.includes('INVALID_CPF_ERROR')) {
+        return NextResponse.json(
+          { error: 'CPF inválido' },
+          { status: 400 }
+        );
+      }
+      if (error.message.includes('INVALID_EMAIL_ERROR')) {
+        return NextResponse.json(
+          { error: 'Email inválido' },
+          { status: 400 }
+        );
+      }
+    }
+
     return NextResponse.json(
       { error: 'Erro interno ao criar cliente' },
       { status: 500 }
