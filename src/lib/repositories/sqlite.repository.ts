@@ -20,10 +20,10 @@ export abstract class BaseSQLiteRepository<T extends BaseEntity> implements IBas
         ...data,
         id: crypto.randomUUID(),
         createdAt: now,
-      } as any;
+      } as T;
 
       const result = await this.db.insert(this.table).values(createData).returning();
-      return result[0] as T;
+      return (result as T[])[0];
     } catch (error) {
       throw new RepositoryError(`Failed to create ${this.tableName}`, 'CREATE_ERROR', error);
     }
@@ -147,11 +147,11 @@ export abstract class BaseSQLiteRepository<T extends BaseEntity> implements IBas
         .where(eq(this.table.id, id))
         .returning();
 
-      if (!result[0]) {
+      if (!result) {
         throw new NotFoundError(this.tableName, id);
       }
 
-      return result[0] as T;
+      return (result as T[])[0] || null;
     } catch (error) {
       if (error instanceof NotFoundError) throw error;
       throw new RepositoryError(`Failed to update ${this.tableName} with id: ${id}`, 'UPDATE_ERROR', error);

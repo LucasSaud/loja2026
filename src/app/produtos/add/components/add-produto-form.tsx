@@ -110,6 +110,7 @@ export function AddProdutoForm() {
   async function onSubmit(values: ProdutoFormData) {
     try {
       addProduct({
+        sku: `PROD-${Date.now().toString().slice(-6)}`,
         name: values.name,
         stock: Number(values.stock),
         purchasePrice: Number(values.purchasePrice),

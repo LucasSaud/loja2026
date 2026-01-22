@@ -134,11 +134,11 @@ export class ProductsRepository extends BaseSQLiteRepository<Product> {
         .where(eq(this.table.id, id))
         .returning();
 
-      if (!result[0]) {
+      if (!result) {
         throw new NotFoundError('Product', id);
       }
 
-      return result[0] as Product;
+      return (result as Product[])[0];
     } catch (error) {
       if (error instanceof NotFoundError) throw error;
       throw new RepositoryError(`Failed to update stock for product: ${id}`, 'UPDATE_STOCK_ERROR', error);
@@ -279,20 +279,6 @@ export const getProductsRepository = (): ProductsRepository => {
   return productsRepositoryInstance;
 };
 
-// Legacy export for compatibility
-export const productsRepository = {
-  search: (...args: any[]) => getProductsRepository().search(...args),
-  findByBarcode: (...args: any[]) => getProductsRepository().findByBarcode(...args),
-  findBySku: (...args: any[]) => getProductsRepository().findBySku(...args),
-  create: (...args: any[]) => getProductsRepository().create(...args),
-  createMany: (...args: any[]) => getProductsRepository().createMany(...args),
-  findById: (...args: any[]) => getProductsRepository().findById(...args),
-  findAll: (...args: any[]) => getProductsRepository().findAll(...args),
-  findMany: (...args: any[]) => getProductsRepository().findMany(...args),
-  update: (...args: any[]) => getProductsRepository().update(...args),
-  delete: (...args: any[]) => getProductsRepository().delete(...args),
-  count: (...args: any[]) => getProductsRepository().count(...args)
-};
 
 // Re-export other repositories that are commonly imported together
 export { customersRepository } from './customers.repository';

@@ -8,9 +8,8 @@ let sqlite: Database.Database | null = null;
 
 export async function initializeDatabase() {
   try {
-    // For now, use development database path
-    // TODO: Add Tauri-specific path handling for production
-    const dbPath = path.join(process.cwd(), 'loja2026.db');
+    // Use the database path from our setup
+    const dbPath = path.join(process.cwd(), '.database', 'loja2026.db');
 
     console.log('Initializing database at:', dbPath);
 

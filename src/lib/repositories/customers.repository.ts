@@ -75,53 +75,12 @@ export class CustomersRepository extends BaseSQLiteRepository<Customer> {
   async findByPhone(phone: string): Promise<Customer | null> {
     try {
       const result = await this.db
-        .select()
-        .from(this.table)
-        .where(eq(this.table.phone, phone))
-        .limit(1);
-
-      return (result as Customer[])[0] || null;
-    } catch (error) {
-      throw new RepositoryError(`Failed to find customer by phone: ${phone}`, 'FIND_BY_PHONE_ERROR', error);
-    }
-  }
-
-  // Get active customers only
-  async findActive(options: { limit?: number; offset?: number } = {}): Promise<Customer[]> {
-    try {
-      let query = this.db
-        .select()
-        .from(this.table)
-        .where(eq(this.table.isActive, true)) as any;
-
-      query = query.orderBy(asc(this.table.name));
-
-      if (options.limit) {
-        query = query.limit(options.limit);
-      }
-      if (options.offset) {
-        query = query.offset(options.offset);
-      }
-
-      return await query as Customer[];
-    } catch (error) {
-      throw new RepositoryError(`Failed to find active customers`, 'FIND_ACTIVE_ERROR', error);
-    }
-  }
-
-  // Deactivate customer (soft delete)
-  async deactivate(id: string): Promise<Customer> {
-    try {
-      const result = await this.db
         .update(this.table)
-        .set({
-          isActive: false,
-          updatedAt: new Date(),
-        })
+        .set({ isActive: true })
         .where(eq(this.table.id, id))
         .returning();
 
-      if (!result[0]) {
+      if (!result || result.length === 0) {
         throw new NotFoundError('Customer', id);
       }
 
@@ -198,12 +157,5 @@ export const getCustomersRepository = (): CustomersRepository => {
   return customersRepositoryInstance;
 };
 
-// Legacy export for compatibility
-export const customersRepository = {
-  create: (...args: any[]) => getCustomersRepository().create(...args),
-  findById: (...args: any[]) => getCustomersRepository().findById(...args),
-  findAll: (...args: any[]) => getCustomersRepository().findAll(...args),
-  update: (...args: any[]) => getCustomersRepository().update(...args),
-  delete: (...args: any[]) => getCustomersRepository().delete(...args),
-  count: (...args: any[]) => getCustomersRepository().count(...args)
-};
+// Export instance for convenience
+export const customersRepository = getCustomersRepository();

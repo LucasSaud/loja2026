@@ -109,3 +109,6 @@ export const getSuppliersRepository = (): SuppliersRepository => {
   }
   return suppliersRepositoryInstance;
 };
+
+// Export instance for convenience
+export const suppliersRepository = getSuppliersRepository();
