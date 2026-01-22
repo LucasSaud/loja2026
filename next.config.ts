@@ -1,10 +1,6 @@
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  allowedDevOrigins: [
-    'https://9000-firebase-studio-1761249485726.cluster-j6d3cbsvdbe5uxnhqrfzzeyj7i.cloudworkstations.dev',
-  ],
   // Configurações de performance
   reactStrictMode: true,
   // Otimizações de build
