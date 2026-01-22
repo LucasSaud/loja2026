@@ -2,28 +2,43 @@ import { NextRequest, NextResponse } from 'next/server';
 import { initializeDatabase } from '@/lib/database/sqlite';
 import { suppliers } from '@/lib/database/schema';
 import { eq, like, asc, or } from 'drizzle-orm';
+import { createSupplierSchema, supplierSearchSchema } from '@/lib/schemas/validation';
 
 // GET /api/suppliers - Listar fornecedores
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const search = searchParams.get('search') || '';
-    const limit = parseInt(searchParams.get('limit') || '50');
-    const offset = parseInt(searchParams.get('offset') || '0');
+
+    // Validar parâmetros de busca com Zod
+    const validationResult = supplierSearchSchema.safeParse({
+      search: searchParams.get('search') || undefined,
+      limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : undefined,
+      offset: searchParams.get('offset') ? parseInt(searchParams.get('offset')!) : undefined,
+    });
+
+    if (!validationResult.success) {
+      return NextResponse.json(
+        { error: 'Parâmetros inválidos', details: validationResult.error.format() },
+        { status: 400 }
+      );
+    }
+
+    const { search, limit, offset } = validationResult.data;
 
     const db = await initializeDatabase();
 
     let result;
 
-    // Aplicar busca se fornecida
-    if (search) {
+    // Aplicar busca se fornecida (agora seguro com validação)
+    if (search && search.trim()) {
+      const searchTerm = search.trim();
       result = await db
         .select()
         .from(suppliers)
         .where(
           or(
-            like(suppliers.name, `%${search}%`),
-            like(suppliers.email, `%${search}%`)
+            like(suppliers.name, `%${searchTerm}%`),
+            like(suppliers.email, `%${searchTerm}%`)
           )
         )
         .orderBy(asc(suppliers.name))
@@ -62,24 +77,27 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    // Validação básica
-    if (!body.name || !body.email) {
+    // Validar entrada com Zod
+    const validationResult = createSupplierSchema.safeParse(body);
+    if (!validationResult.success) {
       return NextResponse.json(
-        { error: 'Nome e email são obrigatórios' },
+        { error: 'Dados inválidos', details: validationResult.error.format() },
         { status: 400 }
       );
     }
+
+    const validatedData = validationResult.data;
 
     const db = await initializeDatabase();
 
     const result = await db.insert(suppliers).values({
       id: crypto.randomUUID(),
-      name: body.name.trim(),
-      cnpj: body.cnpj?.trim() || null,
-      contactName: body.contactName?.trim() || null,
-      email: body.email.trim().toLowerCase(),
-      phone: body.phone?.trim() || null,
-      address: body.address?.trim() || null,
+      name: validatedData.name.trim(),
+      cnpj: validatedData.cnpj?.trim() || null,
+      contactName: validatedData.contactName?.trim() || null,
+      email: validatedData.email.trim().toLowerCase(),
+      phone: validatedData.phone?.trim() || null,
+      address: validatedData.address?.trim() || null,
       createdAt: new Date(),
       updatedAt: new Date()
     }).returning();

@@ -2,28 +2,43 @@ import { NextRequest, NextResponse } from 'next/server';
 import { initializeDatabase } from '@/lib/database/sqlite';
 import { products } from '@/lib/database/schema';
 import { eq, like, asc, or } from 'drizzle-orm';
+import { createProductSchema, productSearchSchema } from '@/lib/schemas/validation';
 
 // GET /api/products - Listar produtos
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const search = searchParams.get('search') || '';
-    const limit = parseInt(searchParams.get('limit') || '50');
-    const offset = parseInt(searchParams.get('offset') || '0');
+
+    // Validar parâmetros de busca com Zod
+    const validationResult = productSearchSchema.safeParse({
+      search: searchParams.get('search') || undefined,
+      limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : undefined,
+      offset: searchParams.get('offset') ? parseInt(searchParams.get('offset')!) : undefined,
+    });
+
+    if (!validationResult.success) {
+      return NextResponse.json(
+        { error: 'Parâmetros inválidos', details: validationResult.error.format() },
+        { status: 400 }
+      );
+    }
+
+    const { search, limit, offset } = validationResult.data;
 
     const db = await initializeDatabase();
-    
+
     let result;
-    
-    // Aplicar busca se fornecida
-    if (search) {
+
+    // Aplicar busca se fornecida (agora seguro com validação)
+    if (search && search.trim()) {
+      const searchTerm = search.trim();
       result = await db
         .select()
         .from(products)
         .where(
           or(
-            like(products.name, `%${search}%`),
-            like(products.sku, `%${search}%`)
+            like(products.name, `%${searchTerm}%`),
+            like(products.sku, `%${searchTerm}%`)
           )
         )
         .orderBy(asc(products.name))
@@ -37,7 +52,7 @@ export async function GET(request: NextRequest) {
         .limit(limit)
         .offset(offset);
     }
-    
+
     return NextResponse.json({
       success: true,
       data: result,
@@ -61,35 +76,38 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
-    // Validação básica
-    if (!body.name || !body.salePrice) {
+
+    // Validar entrada com Zod
+    const validationResult = createProductSchema.safeParse(body);
+    if (!validationResult.success) {
       return NextResponse.json(
-        { error: 'Nome e preço de venda são obrigatórios' },
+        { error: 'Dados inválidos', details: validationResult.error.format() },
         { status: 400 }
       );
     }
 
+    const validatedData = validationResult.data;
+
     const db = await initializeDatabase();
-    
+
     const result = await db.insert(products).values({
       id: crypto.randomUUID(),
-      name: body.name.trim(),
-      sku: body.sku?.trim() || `PROD-${Date.now()}`,
-      description: body.description?.trim() || '',
-      costPrice: body.costPrice || body.salePrice * 0.7,
-      salePrice: parseFloat(body.salePrice),
-      stock: body.stock || 0,
-      minStock: body.minStock || 5,
-      brand: body.brand?.trim() || '',
-      gender: body.gender || 'Unissex',
-      color: body.color?.trim() || '',
-      size: body.size?.trim() || '',
-      material: body.material?.trim() || '',
-      categoryId: body.category?.trim() || '',
-      supplierId: body.supplierId?.trim() || '',
-      barcode: body.barcode?.trim() || '',
-      imageUrl: body.imageUrl?.trim() || '',
+      name: validatedData.name.trim(),
+      sku: validatedData.sku?.trim() || `PROD-${Date.now()}`,
+      description: validatedData.description?.trim() || '',
+      costPrice: validatedData.costPrice,
+      salePrice: validatedData.salePrice,
+      stock: validatedData.stock,
+      minStock: validatedData.minStock,
+      brand: validatedData.brand.trim(),
+      gender: validatedData.gender,
+      color: validatedData.color.trim(),
+      size: validatedData.size.trim(),
+      material: validatedData.material?.trim() || '',
+      categoryId: '', // TODO: implementar categorias
+      supplierId: '', // TODO: implementar suppliers lookup
+      barcode: validatedData.barcode?.trim() || '',
+      imageUrl: validatedData.imageUrl?.trim() || '',
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date()

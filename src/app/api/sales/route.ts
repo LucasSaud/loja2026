@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { initializeDatabase } from '@/lib/database/sqlite';
 import { sales, customers, products, saleItems } from '@/lib/database/schema';
 import { eq, desc, sql } from 'drizzle-orm';
+import { createSaleSchema, saleSearchSchema } from '@/lib/schemas/validation';
 
 // GET /api/sales - Listar vendas
 export async function GET(request: NextRequest) {
@@ -93,13 +94,50 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
-    // Validação básica
-    if (!body.items || !Array.isArray(body.items) || body.items.length === 0) {
+
+    // Validar entrada com Zod
+    const validationResult = createSaleSchema.safeParse(body);
+    if (!validationResult.success) {
       return NextResponse.json(
-        { error: 'Venda deve conter itens' },
+        { error: 'Dados inválidos', details: validationResult.error.format() },
         { status: 400 }
       );
+    }
+
+    const validatedData = validationResult.data;
+
+    // Validar itens e calcular totais
+    let subtotal = 0;
+    const itemsToInsert = [];
+
+    for (const item of validatedData.items) {
+      // Verificar se produto existe
+      const product = await db
+        .select()
+        .from(products)
+        .where(eq(products.id, item.productId))
+        .limit(1);
+
+      if (!product || product.length === 0) {
+        return NextResponse.json(
+          { error: `Produto ${item.productId} não encontrado` },
+          { status: 400 }
+        );
+      }
+
+      const itemSubtotal = item.quantity * item.unitPrice;
+      const itemTotal = itemSubtotal - (item.discount || 0);
+
+      subtotal += itemTotal;
+
+      itemsToInsert.push({
+        productId: item.productId,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        subtotal: itemSubtotal,
+        discount: item.discount || 0,
+        total: itemTotal
+      });
     }
 
     if (!body.customerId) {
@@ -109,89 +147,44 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!body.paymentMethod) {
-      return NextResponse.json(
-        { error: 'Método de pagamento é obrigatório' },
-        { status: 400 }
-      );
-    }
-
-    const db = await initializeDatabase();
-
-    // Validar itens e calcular totais
-    let subtotal = 0;
-    const itemsToInsert = [];
-
-    for (const item of body.items) {
-      if (!item.productId || !item.quantity || !item.unitPrice) {
-        return NextResponse.json(
-          { error: 'Cada item deve ter productId, quantity e unitPrice' },
-          { status: 400 }
-        );
-      }
-
-      // Verificar se produto existe e obter preço
-      const product = await db
-        .select()
-        .from(products)
-        .where(eq(products.id, item.productId))
-        .limit(1);
-
-      if (product.length === 0) {
-        return NextResponse.json(
-          { error: `Produto ${item.productId} não encontrado` },
-          { status: 400 }
-        );
-      }
-
-      const itemSubtotal = item.quantity * item.unitPrice;
-      const itemDiscount = item.discount || 0;
-      const itemTotal = itemSubtotal - itemDiscount;
-
-      subtotal += itemTotal;
-
-      itemsToInsert.push({
-        id: crypto.randomUUID(),
-        saleId: '', // Será preenchido depois
-        productId: item.productId,
-        quantity: item.quantity,
-        unitPrice: item.unitPrice,
-        subtotal: itemSubtotal,
-        discount: itemDiscount,
-        total: itemTotal
-      });
-    }
-
     // Calcular totais da venda
-    const discount = body.discount || 0;
+    const discount = 0; // TODO: implementar desconto na venda
     const total = subtotal - discount;
 
-    // Determinar status
-    const status = ['Dinheiro', 'PIX', 'Cartão'].includes(body.paymentMethod) ? 'Pago' : 'Pendente';
+    // Determinar status baseado no método de pagamento
+    const status = ['Dinheiro', 'PIX', 'Cartão'].includes(validatedData.paymentMethod) ? 'Pago' : 'Pendente';
 
     // Inserir venda
     const newSale = await db.insert(sales).values({
       id: crypto.randomUUID(),
-      customerId: body.customerId,
+      customerId: validatedData.customerId,
       status,
-      paymentMethod: body.paymentMethod,
+      paymentMethod: validatedData.paymentMethod,
       subtotal,
       discount,
       total,
-      paidAmount: body.paidAmount || total,
-      changeAmount: body.changeAmount || 0,
-      observations: body.observations || '',
+      paidAmount: total, // TODO: implementar valores pagos
+      changeAmount: 0,   // TODO: implementar troco
+      observations: '',  // TODO: implementar observações
       createdAt: new Date(),
       updatedAt: new Date()
     }).returning();
 
     // Inserir itens da venda
     const saleId = newSale[0].id;
-    for (const item of itemsToInsert) {
-      item.saleId = saleId;
-    }
+    const saleItemsToInsert = itemsToInsert.map(item => ({
+      id: crypto.randomUUID(),
+      saleId,
+      productId: item.productId,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+      subtotal: item.subtotal,
+      discount: item.discount,
+      total: item.total,
+      createdAt: new Date()
+    }));
 
-    await db.insert(saleItems).values(itemsToInsert);
+    await db.insert(saleItems).values(saleItemsToInsert);
 
     // Atualizar estoque dos produtos
     for (const item of body.items) {

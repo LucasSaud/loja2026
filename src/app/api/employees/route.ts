@@ -2,30 +2,45 @@ import { NextRequest, NextResponse } from 'next/server';
 import { initializeDatabase } from '@/lib/database/sqlite';
 import { employees } from '@/lib/database/schema';
 import { eq, like, asc, or } from 'drizzle-orm';
+import { createEmployeeSchema, employeeSearchSchema } from '@/lib/schemas/validation';
 
 // GET /api/employees - Listar funcionários
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const search = searchParams.get('search') || '';
-    const limit = parseInt(searchParams.get('limit') || '50');
-    const offset = parseInt(searchParams.get('offset') || '0');
+
+    // Validar parâmetros de busca com Zod
+    const validationResult = employeeSearchSchema.safeParse({
+      search: searchParams.get('search') || undefined,
+      limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : undefined,
+      offset: searchParams.get('offset') ? parseInt(searchParams.get('offset')!) : undefined,
+    });
+
+    if (!validationResult.success) {
+      return NextResponse.json(
+        { error: 'Parâmetros inválidos', details: validationResult.error.format() },
+        { status: 400 }
+      );
+    }
+
+    const { search, limit, offset } = validationResult.data;
 
     const db = await initializeDatabase();
 
     let result;
 
-    // Aplicar busca se fornecida
-    if (search) {
+    // Aplicar busca se fornecida (agora seguro com validação)
+    if (search && search.trim()) {
+      const searchTerm = search.trim();
       result = await db
         .select()
         .from(employees)
         .where(
           or(
-            like(employees.firstName, `%${search}%`),
-            like(employees.lastName, `%${search}%`),
-            like(employees.email, `%${search}%`),
-            like(employees.employeeCode, `%${search}%`)
+            like(employees.firstName, `%${searchTerm}%`),
+            like(employees.lastName, `%${searchTerm}%`),
+            like(employees.email, `%${searchTerm}%`),
+            like(employees.employeeCode, `%${searchTerm}%`)
           )
         )
         .orderBy(asc(employees.firstName))
@@ -64,26 +79,29 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    // Validação básica
-    if (!body.firstName || !body.lastName || !body.email || !body.role) {
+    // Validar entrada com Zod
+    const validationResult = createEmployeeSchema.safeParse(body);
+    if (!validationResult.success) {
       return NextResponse.json(
-        { error: 'Nome, sobrenome, email e cargo são obrigatórios' },
+        { error: 'Dados inválidos', details: validationResult.error.format() },
         { status: 400 }
       );
     }
+
+    const validatedData = validationResult.data;
 
     const db = await initializeDatabase();
 
     const result = await db.insert(employees).values({
       id: crypto.randomUUID(),
-      employeeCode: body.employeeCode || `EMP${Date.now().toString().slice(-6)}`,
-      firstName: body.firstName.trim(),
-      lastName: body.lastName.trim(),
-      email: body.email.trim().toLowerCase(),
-      phone: body.phone?.trim() || null,
-      address: body.address?.trim() || null,
-      cpf: body.cpf?.trim() || null,
-      role: body.role.trim(),
+      employeeCode: validatedData.employeeCode || `EMP${Date.now().toString().slice(-6)}`,
+      firstName: validatedData.firstName.trim(),
+      lastName: validatedData.lastName.trim(),
+      email: validatedData.email.trim().toLowerCase(),
+      phone: validatedData.phone?.trim() || null,
+      address: validatedData.address?.trim() || null,
+      cpf: validatedData.cpf?.trim() || null,
+      role: validatedData.role.trim(),
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date()

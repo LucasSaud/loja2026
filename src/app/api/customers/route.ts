@@ -2,29 +2,44 @@ import { NextRequest, NextResponse } from 'next/server';
 import { initializeDatabase } from '@/lib/database/sqlite';
 import { customers } from '@/lib/database/schema';
 import { eq, like, asc, or } from 'drizzle-orm';
+import { createCustomerSchema, customerSearchSchema } from '@/lib/schemas/validation';
 
 // GET /api/customers - Listar clientes
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const search = searchParams.get('search') || '';
-    const limit = parseInt(searchParams.get('limit') || '50');
-    const offset = parseInt(searchParams.get('offset') || '0');
+
+    // Validar parâmetros de busca com Zod
+    const validationResult = customerSearchSchema.safeParse({
+      search: searchParams.get('search') || undefined,
+      limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : undefined,
+      offset: searchParams.get('offset') ? parseInt(searchParams.get('offset')!) : undefined,
+    });
+
+    if (!validationResult.success) {
+      return NextResponse.json(
+        { error: 'Parâmetros inválidos', details: validationResult.error.format() },
+        { status: 400 }
+      );
+    }
+
+    const { search, limit, offset } = validationResult.data;
 
     const db = await initializeDatabase();
 
     let result;
 
-    // Aplicar busca se fornecida
-    if (search) {
+    // Aplicar busca se fornecida (agora seguro com validação)
+    if (search && search.trim()) {
+      const searchTerm = search.trim();
       result = await db
         .select()
         .from(customers)
         .where(
           or(
-            like(customers.firstName, `%${search}%`),
-            like(customers.lastName, `%${search}%`),
-            like(customers.email, `%${search}%`)
+            like(customers.firstName, `%${searchTerm}%`),
+            like(customers.lastName, `%${searchTerm}%`),
+            like(customers.email, `%${searchTerm}%`)
           )
         )
         .orderBy(asc(customers.firstName))
@@ -63,26 +78,29 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    // Validação básica
-    if (!body.firstName || !body.lastName || !body.email) {
+    // Validar entrada com Zod
+    const validationResult = createCustomerSchema.safeParse(body);
+    if (!validationResult.success) {
       return NextResponse.json(
-        { error: 'Nome, sobrenome e email são obrigatórios' },
+        { error: 'Dados inválidos', details: validationResult.error.format() },
         { status: 400 }
       );
     }
+
+    const validatedData = validationResult.data;
 
     const db = await initializeDatabase();
 
     const result = await db.insert(customers).values({
       id: crypto.randomUUID(),
-      firstName: body.firstName.trim(),
-      lastName: body.lastName.trim(),
-      email: body.email.trim().toLowerCase(),
-      phone: body.phone?.trim() || null,
-      address: body.address?.trim() || null,
-      cpf: body.cpf?.trim() || null,
-      birthDate: body.birthDate || null,
-      sex: body.sex || null,
+      firstName: validatedData.firstName.trim(),
+      lastName: validatedData.lastName.trim(),
+      email: validatedData.email.trim().toLowerCase(),
+      phone: validatedData.phone?.trim() || null,
+      address: validatedData.address?.trim() || null,
+      cpf: validatedData.cpf?.trim() || null,
+      birthDate: validatedData.birthDate || null,
+      sex: validatedData.sex || null,
       isActive: true,
       createdAt: new Date(),
       updatedAt: new Date()
