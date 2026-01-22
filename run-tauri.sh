@@ -21,6 +21,11 @@ if [ ! -f ".database/loja2026.db" ]; then
     fi
 fi
 
+# Copiar banco para o diretório do Tauri (para desenvolvimento)
+echo "📋 Copiando banco de dados para aplicação desktop..."
+cp .database/loja2026.db src-tauri/loja2026.db
+echo "✅ Banco de dados sincronizado"
+
 # Verificar se Tauri CLI está instalado
 if ! command -v tauri &> /dev/null; then
     echo "⚠️ Tauri CLI não encontrado. Instalando..."
@@ -40,11 +45,22 @@ NEXTJS_PID=$!
 
 # Aguardar Next.js inicializar
 echo "⏳ Aguardando servidor Next.js iniciar..."
-sleep 5
+sleep 8
 
-# Verificar se Next.js está rodando
-if ! curl -s http://localhost:9002/api/health > /dev/null; then
-    echo "❌ Servidor Next.js não iniciou corretamente"
+# Verificar se Next.js está rodando (tentar múltiplas vezes)
+MAX_ATTEMPTS=5
+ATTEMPT=1
+while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+    if curl -s http://localhost:9002/api/health > /dev/null; then
+        break
+    fi
+    echo "Tentativa $ATTEMPT de $MAX_ATTEMPTS..."
+    sleep 2
+    ATTEMPT=$((ATTEMPT + 1))
+done
+
+if [ $ATTEMPT -gt $MAX_ATTEMPTS ]; then
+    echo "❌ Servidor Next.js não iniciou corretamente após $MAX_ATTEMPTS tentativas"
     kill $NEXTJS_PID 2>/dev/null || true
     exit 1
 fi

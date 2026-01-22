@@ -8,8 +8,12 @@ let sqlite: Database.Database | null = null;
 
 export async function initializeDatabase() {
   try {
-    // Use the database path from our setup
-    const dbPath = path.join(process.cwd(), '.database', 'loja2026.db');
+    // Check for Tauri database first, then fall back to development database
+    const tauriDbPath = path.join(process.cwd(), 'src-tauri', 'loja2026.db');
+    const devDbPath = path.join(process.cwd(), '.database', 'loja2026.db');
+
+    // Use Tauri database if it exists (when running in Tauri dev mode)
+    const dbPath = require('fs').existsSync(tauriDbPath) ? tauriDbPath : devDbPath;
 
     console.log('Initializing database at:', dbPath);
 
