@@ -14,7 +14,10 @@
     "tauri": "tauri dev",
     "build:tauri": "npm run build && tauri build",
     "dist": "tauri build",
-    "icons": "node src-tauri/scripts/build-icons.js"
+    "icons": "node src-tauri/scripts/build-icons.js",
+    "setup": "./setup.sh",
+    "db:init": "node scripts/init-database.js",
+    "db:reset": "rm -f .database/loja2026.db && npm run db:init"
   },
   "dependencies": {
     "@genkit-ai/google-genai": "^1.27.0",

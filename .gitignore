@@ -2,3 +2,12 @@
 node_modules
 /.next
 .next/cache
+
+# Database files
+/data/
+/.database/
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm

@@ -1,6 +1,5 @@
 // Database exports
 export { initializeDatabase, getDatabase, getSqlite, closeDatabase } from './sqlite';
-export { migrator, initializeAppDatabase, resetAppDatabase } from '../migrations/migrator';
 
 // Schema exports
 export * from './schema';
