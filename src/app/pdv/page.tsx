@@ -724,15 +724,15 @@ export default function PdvPage() {
           </div>
 
           {/* Right Panel - Actions */}
-          <div className="flex w-1/4 flex-col justify-between bg-slate-200 p-4">
+          <div className="flex w-1/4 flex-col justify-between bg-gradient-to-b from-blue-50 to-blue-100 p-4 border-l-2 border-blue-200">
             <div>
-              <div className="mb-2 rounded-md border-2 border-blue-600 bg-gradient-to-r from-blue-50 to-white p-3 shadow-sm">
-                <p className="font-bold text-blue-800 flex items-center gap-2">
+              <div className="mb-2 rounded-lg border-2 border-blue-500 bg-gradient-to-r from-blue-100 to-blue-50 p-3 shadow-md">
+                <p className="font-bold text-blue-900 flex items-center gap-2">
                   <Package className="h-4 w-4" />
                   PDV FASHION STORE
                 </p>
               <Input
-                className="mt-1 bg-green-50 border-green-300"
+                className="mt-1 bg-white border-blue-300 focus:border-blue-500 focus:ring-blue-200 text-blue-900 placeholder-blue-400"
                 placeholder="Vendedor(a)"
                 value={`${authenticatedEmployee.firstName} ${authenticatedEmployee.lastName}`}
                 readOnly
@@ -841,11 +841,11 @@ function InfoBox({
 }) {
   return (
     <div
-      className={`rounded-lg border-2 border-black bg-white p-2 text-black ${
+      className={`rounded-lg border-2 border-blue-200 bg-white p-2 text-blue-900 shadow-sm ${
         center ? 'text-center' : ''
       }`}
     >
-      <p className="text-xs">{label}</p>
+      <p className="text-xs text-blue-700 font-medium">{label}</p>
       <p className={`${smallText ? 'text-lg' : 'text-3xl'} font-bold`}>
         {value}
       </p>
@@ -864,16 +864,16 @@ function ActionButton({
   disabled?: boolean;
   variant?: 'primary' | 'secondary' | 'danger';
 }) {
-  const baseClasses = "w-full justify-center py-3 text-base text-white transition-all duration-200";
+  const baseClasses = "w-full justify-center py-3 text-base text-white transition-all duration-200 shadow-sm hover:shadow-md";
   const variantClasses = {
-    primary: "bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400",
-    secondary: "bg-green-600 hover:bg-green-700 disabled:bg-gray-400", 
-    danger: "bg-red-600 hover:bg-red-700 disabled:bg-gray-400"
+    primary: "bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:text-blue-100",
+    secondary: "bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 disabled:text-emerald-100", 
+    danger: "bg-rose-600 hover:bg-rose-700 disabled:bg-rose-300 disabled:text-rose-100"
   };
   
   return (
     <Button
-      className={`${baseClasses} ${variantClasses[variant]}`}
+      className={`${baseClasses} ${variantClasses[variant]} rounded-lg`}
       onClick={onClick}
       disabled={disabled}
     >
