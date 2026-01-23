@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, ReactNode, useState, useEffect } from 'react';
-import type { Product, Customer, Employee, Sale, StoreConfig, Supplier } from '@/lib/types';
+import type { Product, Customer, Employee, Sale, StoreConfig, Supplier, Category } from '@/lib/types';
 
 interface DataContextProps {
   products: Product[];
@@ -9,6 +9,7 @@ interface DataContextProps {
   employees: Employee[];
   suppliers: Supplier[];
   sales: Sale[];
+  categories: Category[];
   config: StoreConfig;
   isLoading: boolean;
   authenticatedEmployee: Employee | null;
@@ -29,6 +30,9 @@ interface DataContextProps {
   addSupplier: (supplier: Omit<Supplier, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
   updateSupplier: (supplier: Supplier) => void;
   deleteSupplier: (id: string) => void;
+  addCategory: (category: Omit<Category, 'id'>) => Promise<void>;
+  updateCategory: (category: Category) => void;
+  deleteCategory: (id: string) => void;
 }
 
 const DataContext = createContext<DataContextProps | undefined>(undefined);
@@ -52,6 +56,7 @@ export const DataProvider = ({ children }: DataProviderProps) => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [config, setConfig] = useState<StoreConfig>({
     storeName: 'Fashion Store',
     cnpj: '12.345.678/0001-99',
@@ -116,6 +121,17 @@ export const DataProvider = ({ children }: DataProviderProps) => {
           if (salesResponse.ok) {
             const salesData = await salesResponse.json();
             setSales(salesData.data || []);
+          }
+        } catch (error) {
+          // Error will be handled by components
+        }
+
+        // Carregar categorias
+        try {
+          const categoriesResponse = await fetch('/api/categories');
+          if (categoriesResponse.ok) {
+            const categoriesData = await categoriesResponse.json();
+            setCategories(categoriesData.data || []);
           }
         } catch (error) {
           // Error will be handled by components
@@ -331,12 +347,40 @@ export const DataProvider = ({ children }: DataProviderProps) => {
     setSuppliers(suppliers.filter(s => s.id !== supplierId));
   };
 
+  const addCategory = async (newCategoryData: Omit<Category, 'id'>): Promise<void> => {
+    try {
+      const response = await fetch('/api/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newCategoryData)
+      });
+
+      if (!response.ok) throw new Error('Erro ao criar categoria');
+
+      const data = await response.json();
+      setCategories(prev => [data.data, ...prev]);
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const updateCategory = (updatedCategory: Category) => {
+    setCategories(categories.map(c =>
+      c.id === updatedCategory.id ? { ...c, ...updatedCategory } : c
+    ));
+  };
+
+  const deleteCategory = (categoryId: string) => {
+    setCategories(categories.filter(c => c.id !== categoryId));
+  };
+
   const value = {
     products,
     customers,
     employees,
     suppliers,
     sales,
+    categories,
     config,
     isLoading,
     authenticatedEmployee,
@@ -357,6 +401,9 @@ export const DataProvider = ({ children }: DataProviderProps) => {
     addSupplier,
     updateSupplier,
     deleteSupplier,
+    addCategory,
+    updateCategory,
+    deleteCategory,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
