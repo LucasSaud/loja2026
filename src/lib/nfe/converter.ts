@@ -4,11 +4,11 @@ import type {
   ClienteFiscal,
   PagamentoFiscal,
   NFeEmissionData,
-} from './types.js';
+} from './types';
 import {
   CODIGOS_PAGAMENTO,
-} from './types.js';
-import type { Product, Customer } from '@/lib/types.js';
+} from './types';
+import type { Product, Customer } from '@/lib/types';
 
 // Tipo local para CartItem
 interface CartItem {

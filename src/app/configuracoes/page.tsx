@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 import { ConfigForm } from './components/config-form';
 import { NFeConfigDialog } from './components/nfe-config-dialog';
 import { ConsultaNFEDialog } from './components/consulta-nfe-dialog';
-import { FileText, Settings, Database, CreditCard, Search } from 'lucide-react';
+import { NFeAuditDashboard } from './components/nfe-audit-dashboard';
+import { FileText, Settings, Database, CreditCard, Search, BarChart } from 'lucide-react';
 
 export default function ConfiguracoesPage() {
   const [isNFeDialogOpen, setIsNFeDialogOpen] = useState(false);
   const [isConsultaNFEDialogOpen, setIsConsultaNFEDialogOpen] = useState(false);
+  const [isAuditDashboardOpen, setIsAuditDashboardOpen] = useState(false);
 
   return (
     <div className="flex flex-col gap-8">
@@ -100,6 +102,35 @@ export default function ConfiguracoesPage() {
           </CardContent>
         </Card>
 
+        {/* Auditoria NF-e */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart className="h-5 w-5" />
+              Auditoria e Monitoramento NF-e
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="p-4 border rounded-lg">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-medium">Dashboard de Auditoria</h4>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Monitore operações, taxa de sucesso e estatísticas NF-e
+                  </p>
+                </div>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setIsAuditDashboardOpen(true)}
+                >
+                  <BarChart className="h-4 w-4 mr-2" />
+                  Abrir Dashboard
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Configurações de Dados */}
         <Card>
           <CardHeader>
@@ -136,6 +167,11 @@ export default function ConfiguracoesPage() {
       <ConsultaNFEDialog
         isOpen={isConsultaNFEDialogOpen}
         onOpenChange={setIsConsultaNFEDialogOpen}
+      />
+      
+      <NFeAuditDashboard
+        isOpen={isAuditDashboardOpen}
+        onOpenChange={setIsAuditDashboardOpen}
       />
     </div>
   );

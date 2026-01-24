@@ -22,11 +22,12 @@ import { Label } from '@/components/ui/label';
 import type { Customer, Sale, TermPaymentMethod } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, Info } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export type FinalizeSaleDetails = {
     customer: Customer;
@@ -36,6 +37,7 @@ export type FinalizeSaleDetails = {
     termPaymentMethod?: TermPaymentMethod;
     customerCPF?: string;
     cardNumber?: string;
+    emitirNFe?: boolean;
 }
 
 type FinalizeSaleDialogProps = {
@@ -67,12 +69,14 @@ export function FinalizeSaleDialog({
   const [termPaymentMethod, setTermPaymentMethod] = useState<TermPaymentMethod>('Boleto');
   const [customerCPF, setCustomerCPF] = useState('');
   const [cardNumber, setCardNumber] = useState('');
+  const [emitirNFe, setEmitirNFe] = useState(false);
   
   useEffect(() => {
     if (isOpen) {
         setSelectedCustomerId(null);
         setCustomerCPF('');
         setCardNumber('');
+        setEmitirNFe(false);
         if (saleType === 'prazo') {
             setInstallments(1);
             setPaymentMethod('Prazo')
@@ -129,6 +133,7 @@ export function FinalizeSaleDialog({
         termPaymentMethod: saleType === 'prazo' ? termPaymentMethod : undefined,
         customerCPF: saleType === 'parcelado' ? customerCPF : undefined,
         cardNumber: saleType === 'parcelado' ? cardNumber : undefined,
+        emitirNFe,
      });
   }
 
@@ -238,6 +243,31 @@ export function FinalizeSaleDialog({
                     </div>
                 </>
              )}
+
+            <div className="flex items-center space-x-2">
+                <Checkbox 
+                    id="emitir-nfe" 
+                    checked={emitirNFe}
+                    onCheckedChange={(checked) => setEmitirNFe(checked as boolean)}
+                />
+                <Label 
+                    htmlFor="emitir-nfe" 
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                >
+                    Emitir Nota Fiscal Eletrônica (NF-e)
+                </Label>
+            </div>
+
+            {emitirNFe && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                    <div className="flex items-center gap-2 text-sm text-blue-700">
+                        <Info className="h-4 w-4" />
+                        <span>
+                            Após confirmar a venda, você será direcionado para preencher os dados da NF-e.
+                        </span>
+                    </div>
+                </div>
+            )}
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

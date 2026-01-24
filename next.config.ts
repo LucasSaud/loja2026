@@ -3,6 +3,9 @@ import type {NextConfig} from 'next';
 const nextConfig: NextConfig = {
   // Configurações de performance
   reactStrictMode: true,
+  // Pacotes que devem rodar nativamente no servidor (Node.js)
+  // nfewizard-io usa pdfkit/fontkit que têm imports incompatíveis com Turbopack
+  serverExternalPackages: ['nfewizard-io', 'pdfkit', 'fontkit'],
   // Otimizações de build
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',

@@ -11,54 +11,78 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { FileText, CheckCircle, XCircle, Upload, TestTube, AlertTriangle, Settings } from 'lucide-react';
-import { nfeConfigService } from '@/lib/nfe/config';
 import type { NFePDVConfig } from '@/lib/nfe';
+import { getNFeConfig, saveNFeConfig, testNFeConfig } from '../actions';
 
 interface NFeConfigDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-const CODIGOS_UF = [
-  { sigla: 'SP', nome: 'São Paulo', codigo: 35 },
-  { sigla: 'RJ', nome: 'Rio de Janeiro', codigo: 33 },
-  { sigla: 'MG', nome: 'Minas Gerais', codigo: 31 },
-  { sigla: 'BA', nome: 'Bahia', codigo: 29 },
-  { sigla: 'RS', nome: 'Rio Grande do Sul', codigo: 43 },
-  { sigla: 'PR', nome: 'Paraná', codigo: 41 },
-  { sigla: 'PE', nome: 'Pernambuco', codigo: 26 },
-  { sigla: 'CE', nome: 'Ceará', codigo: 23 },
-];
+const CONFIG_PADRAO: NFePDVConfig = {
+  ambiente: 'homologacao',
+  emitente: {
+    razaoSocial: '',
+    nomeFantasia: '',
+    cnpj: '',
+    inscricaoEstadual: '',
+    regimetributario: 1,
+    endereco: {
+      logradouro: '',
+      numero: '',
+      complemento: '',
+      bairro: '',
+      codigoMunicipio: 0,
+      municipio: '',
+      uf: '',
+      cep: '',
+    },
+  },
+  certificado: {
+    caminhoArquivo: '',
+    senha: '',
+  },
+  diretorios: {
+    xmlAutorizadas: './xml/autorizadas',
+    logs: './logs',
+  },
+};
 
 export function NFeConfigDialog({ isOpen, onOpenChange }: NFeConfigDialogProps) {
   const { toast } = useToast();
+  const [config, setConfig] = useState<NFePDVConfig>(CONFIG_PADRAO);
   const [isLoading, setIsLoading] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
-  const [config, setConfig] = useState<NFePDVConfig | any>({});
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [testResults, setTestResults] = useState<any>(null);
 
   useEffect(() => {
     if (isOpen) {
-      const existingConfig = nfeConfigService.getConfig();
-      if (existingConfig) {
-        setConfig(existingConfig);
-      } else {
-        setConfig(nfeConfigService.gerarConfigPadrao());
-      }
+      // Carregar configuração existente se houver
+      getNFeConfig().then(existingConfig => {
+        if (existingConfig) {
+          setConfig(existingConfig);
+        }
+      });
     }
   }, [isOpen]);
 
   const handleSave = async () => {
     setIsLoading(true);
-    setErrors({});
-
     try {
-      await nfeConfigService.configurar(config);
-      toast({
-        title: 'Configuração Salva',
-        description: 'Configuração NF-e salva com sucesso!',
-      });
-      onOpenChange(false);
+      const result = await saveNFeConfig(config);
+      if (result.success) {
+        toast({
+          title: 'Configuração Salva',
+          description: 'Configuração NF-e salva com sucesso!',
+        });
+        onOpenChange(false);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Erro ao Salvar',
+          description: result.error || 'Erro desconhecido',
+        });
+      }
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -73,19 +97,19 @@ export function NFeConfigDialog({ isOpen, onOpenChange }: NFeConfigDialogProps) 
   const handleTest = async () => {
     setIsTesting(true);
     try {
-      await nfeConfigService.configurar(config);
-      const results = await nfeConfigService.testarConfiguracao();
+      const results = await testNFeConfig();
+      setTestResults(results);
       
-      if (results.sucesso) {
+      if (results.success) {
         toast({
           title: 'Teste Concluído',
-          description: 'Configuração testada com sucesso!',
+          description: results.message,
         });
       } else {
         toast({
           variant: 'destructive',
           title: 'Erro no Teste',
-          description: results.mensagem,
+          description: results.message,
         });
       }
     } catch (error) {
@@ -99,20 +123,46 @@ export function NFeConfigDialog({ isOpen, onOpenChange }: NFeConfigDialogProps) 
     }
   };
 
-  const updateConfig = (path: string, value: any) => {
-    const keys = path.split('.');
-    const newConfig = { ...config };
-    let current: any = newConfig;
-    
-    for (let i = 0; i < keys.length - 1; i++) {
-      if (!current[keys[i]]) {
-        current[keys[i]] = {};
+  const updateConfig = (section: string, field: string, value: any) => {
+    setConfig(prev => {
+      if (section === 'emitente') {
+        return {
+          ...prev,
+          emitente: {
+            ...prev.emitente,
+            [field]: value
+          }
+        };
+      } else if (section === 'endereco') {
+        return {
+          ...prev,
+          emitente: {
+            ...prev.emitente,
+            endereco: {
+              ...prev.emitente.endereco,
+              [field]: value
+            }
+          }
+        };
+      } else if (section === 'certificado') {
+        return {
+          ...prev,
+          certificado: {
+            ...prev.certificado,
+            [field]: value
+          }
+        };
+      } else if (section === 'diretorios') {
+        return {
+          ...prev,
+          diretorios: {
+            ...prev.diretorios,
+            [field]: value
+          }
+        };
       }
-      current = current[keys[i]];
-    }
-    
-    current[keys[keys.length - 1]] = value;
-    setConfig(newConfig);
+      return { ...prev, [field]: value };
+    });
   };
 
   return (
@@ -120,18 +170,19 @@ export function NFeConfigDialog({ isOpen, onOpenChange }: NFeConfigDialogProps) 
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5" />
+            <Settings className="h-5 w-5" />
             Configuração NF-e
           </DialogTitle>
           <DialogDescription>
-            Configure os dados fiscais para emissão de Notas Fiscais Eletrônicas
+            Configure os dados da sua empresa para emissão de Notas Fiscais Eletrônicas
           </DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="emitente" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="emitente">Emitente</TabsTrigger>
             <TabsTrigger value="certificado">Certificado</TabsTrigger>
+            <TabsTrigger value="diretorios">Diretórios</TabsTrigger>
             <TabsTrigger value="teste">Teste</TabsTrigger>
           </TabsList>
 
@@ -139,122 +190,166 @@ export function NFeConfigDialog({ isOpen, onOpenChange }: NFeConfigDialogProps) 
             <Card>
               <CardHeader>
                 <CardTitle>Dados do Emitente</CardTitle>
-                <CardDescription>Informações da empresa para NF-e</CardDescription>
+                <CardDescription>Informações da sua empresa</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="razaoSocial">Razão Social</Label>
-                    <Input
-                      id="razaoSocial"
-                      value={config.emitente?.razaoSocial || ''}
-                      onChange={(e) => updateConfig('emitente.razaoSocial', e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="nomeFantasia">Nome Fantasia</Label>
-                    <Input
-                      id="nomeFantasia"
-                      value={config.emitente?.nomeFantasia || ''}
-                      onChange={(e) => updateConfig('emitente.nomeFantasia', e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="cnpj">CNPJ</Label>
-                    <Input
-                      id="cnpj"
-                      value={config.emitente?.cnpj || ''}
-                      onChange={(e) => updateConfig('emitente.cnpj', e.target.value)}
-                      placeholder="00.000.000/0000-00"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="inscricaoEstadual">Inscrição Estadual</Label>
-                    <Input
-                      id="inscricaoEstadual"
-                      value={config.emitente?.inscricaoEstadual || ''}
-                      onChange={(e) => updateConfig('emitente.inscricaoEstadual', e.target.value)}
-                    />
-                  </div>
-                </div>
-
+              <CardContent className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="regimeTributario">Regime Tributário</Label>
-                  <Select
-                    value={config.emitente?.regimetributario?.toString() || '1'}
-                    onValueChange={(value) => updateConfig('emitente.regimetributario', parseInt(value))}
-                  >
+                  <Label htmlFor="razaoSocial">Razão Social*</Label>
+                  <Input
+                    id="razaoSocial"
+                    value={config.emitente.razaoSocial}
+                    onChange={(e) => updateConfig('emitente', 'razaoSocial', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="nomeFantasia">Nome Fantasia</Label>
+                  <Input
+                    id="nomeFantasia"
+                    value={config.emitente.nomeFantasia}
+                    onChange={(e) => updateConfig('emitente', 'nomeFantasia', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="cnpj">CNPJ*</Label>
+                  <Input
+                    id="cnpj"
+                    value={config.emitente.cnpj}
+                    onChange={(e) => updateConfig('emitente', 'cnpj', e.target.value)}
+                    placeholder="00.000.000/0000-00"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="inscricaoEstadual">Inscrição Estadual*</Label>
+                  <Input
+                    id="inscricaoEstadual"
+                    value={config.emitente.inscricaoEstadual}
+                    onChange={(e) => updateConfig('emitente', 'inscricaoEstadual', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="ambiente">Ambiente*</Label>
+                  <Select value={config.ambiente} onValueChange={(value) => updateConfig('', 'ambiente', value)}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione o regime" />
+                      <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="1">Simples Nacional</SelectItem>
-                      <SelectItem value="3">Regime Normal</SelectItem>
+                      <SelectItem value="homologacao">Homologação</SelectItem>
+                      <SelectItem value="producao">Produção</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
+                <div>
+                  <Label htmlFor="ambiente">Ambiente*</Label>
+                  <Select value={config.ambiente} onValueChange={(value) => updateConfig('', 'ambiente', value)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="homologacao">Homologação</SelectItem>
+                      <SelectItem value="producao">Produção</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="regimeTributario">Regime Tributário*</Label>
+                  <Select value={config.emitente.regimetributario.toString()} onValueChange={(value) => updateConfig('emitente', 'regimetributario', parseInt(value))}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1">Simples Nacional</SelectItem>
+                      <SelectItem value="2">Lucro Presumido</SelectItem>
+                      <SelectItem value="3">Lucro Real</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="telefone">Telefone</Label>
+                  <Input
+                    id="telefone"
+                    value={config.emitente.endereco.telefone}
+                    onChange={(e) => updateConfig('endereco', 'telefone', e.target.value)}
+                  />
+                </div>
+              </CardContent>
+            </Card>
 
-                <div className="border-t pt-4">
-                  <h4 className="font-medium mb-3">Endereço do Emitente</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="logradouro">Logradouro</Label>
-                      <Input
-                        id="logradouro"
-                        value={config.emitente?.endereco?.logradouro || ''}
-                        onChange={(e) => updateConfig('emitente.endereco.logradouro', e.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="numero">Número</Label>
-                      <Input
-                        id="numero"
-                        value={config.emitente?.endereco?.numero || ''}
-                        onChange={(e) => updateConfig('emitente.endereco.numero', e.target.value)}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-4 mt-4">
-                    <div>
-                      <Label htmlFor="bairro">Bairro</Label>
-                      <Input
-                        id="bairro"
-                        value={config.emitente?.endereco?.bairro || ''}
-                        onChange={(e) => updateConfig('emitente.endereco.bairro', e.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="cep">CEP</Label>
-                      <Input
-                        id="cep"
-                        value={config.emitente?.endereco?.cep || ''}
-                        onChange={(e) => updateConfig('emitente.endereco.cep', e.target.value)}
-                        placeholder="00000-000"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="uf">UF</Label>
-                      <Select
-                        value={config.emitente?.endereco?.uf || ''}
-                        onValueChange={(value) => updateConfig('emitente.endereco.uf', value)}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione a UF" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {CODIGOS_UF.map((uf) => (
-                            <SelectItem key={uf.sigla} value={uf.sigla}>
-                              {uf.sigla} - {uf.nome}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
+            <Card>
+              <CardHeader>
+                <CardTitle>Endereço do Emitente</CardTitle>
+                <CardDescription>Endereço fiscal da empresa</CardDescription>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="logradouro">Logradouro*</Label>
+                  <Input
+                    id="logradouro"
+                    value={config.emitente.endereco.logradouro}
+                    onChange={(e) => updateConfig('endereco', 'logradouro', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="numero">Número</Label>
+                  <Input
+                    id="numero"
+                    value={config.emitente.endereco.numero}
+                    onChange={(e) => updateConfig('endereco', 'numero', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="complemento">Complemento</Label>
+                  <Input
+                    id="complemento"
+                    value={config.emitente.endereco.complemento}
+                    onChange={(e) => updateConfig('endereco', 'complemento', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="bairro">Bairro*</Label>
+                  <Input
+                    id="bairro"
+                    value={config.emitente.endereco.bairro}
+                    onChange={(e) => updateConfig('endereco', 'bairro', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="municipio">Município*</Label>
+                  <Input
+                    id="municipio"
+                    value={config.emitente.endereco.municipio}
+                    onChange={(e) => updateConfig('endereco', 'municipio', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="codigoMunicipio">Código Município*</Label>
+                  <Input
+                    id="codigoMunicipio"
+                    type="number"
+                    value={config.emitente.endereco.codigoMunicipio}
+                    onChange={(e) => updateConfig('endereco', 'codigoMunicipio', parseInt(e.target.value))}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="uf">UF*</Label>
+                  <Select value={config.emitente.endereco.uf} onValueChange={(value) => updateConfig('endereco', 'uf', value)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'].map(uf => (
+                        <SelectItem key={uf} value={uf}>{uf}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="cep">CEP*</Label>
+                  <Input
+                    id="cep"
+                    value={config.emitente.endereco.cep}
+                    onChange={(e) => updateConfig('endereco', 'cep', e.target.value)}
+                    placeholder="00000-000"
+                  />
                 </div>
               </CardContent>
             </Card>
@@ -268,39 +363,49 @@ export function NFeConfigDialog({ isOpen, onOpenChange }: NFeConfigDialogProps) 
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label htmlFor="caminhoCertificado">Arquivo do Certificado</Label>
+                  <Label htmlFor="caminhoArquivo">Arquivo do Certificado*</Label>
                   <Input
-                    id="caminhoCertificado"
-                    value={config.certificado?.caminhoArquivo || ''}
-                    onChange={(e) => updateConfig('certificado.caminhoArquivo', e.target.value)}
-                    placeholder="caminho/do/certificado.pfx"
+                    id="caminhoArquivo"
+                    value={config.certificado.caminhoArquivo}
+                    onChange={(e) => updateConfig('certificado', 'caminhoArquivo', e.target.value)}
+                    placeholder="caminho/para/certificado.pfx"
                   />
                 </div>
-
                 <div>
-                  <Label htmlFor="senhaCertificado">Senha do Certificado</Label>
+                  <Label htmlFor="senha">Senha do Certificado*</Label>
                   <Input
-                    id="senhaCertificado"
+                    id="senha"
                     type="password"
-                    value={config.certificado?.senha || ''}
-                    onChange={(e) => updateConfig('certificado.senha', e.target.value)}
+                    value={config.certificado.senha}
+                    onChange={(e) => updateConfig('certificado', 'senha', e.target.value)}
                   />
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
+          <TabsContent value="diretorios" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Diretórios</CardTitle>
+                <CardDescription>Configure onde os arquivos serão salvos</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
                 <div>
-                  <Label htmlFor="ambiente">Ambiente</Label>
-                  <Select
-                    value={config.ambiente || 'homologacao'}
-                    onValueChange={(value) => updateConfig('ambiente', value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecione o ambiente" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="homologacao">Homologação</SelectItem>
-                      <SelectItem value="producao">Produção</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="xmlAutorizadas">XML Autorizadas</Label>
+                  <Input
+                    id="xmlAutorizadas"
+                    value={config.diretorios.xmlAutorizadas}
+                    onChange={(e) => updateConfig('diretorios', 'xmlAutorizadas', e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="logs">Logs</Label>
+                  <Input
+                    id="logs"
+                    value={config.diretorios.logs}
+                    onChange={(e) => updateConfig('diretorios', 'logs', e.target.value)}
+                  />
                 </div>
               </CardContent>
             </Card>
@@ -309,21 +414,18 @@ export function NFeConfigDialog({ isOpen, onOpenChange }: NFeConfigDialogProps) 
           <TabsContent value="teste" className="space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <TestTube className="h-5 w-5" />
-                  Teste de Configuração
-                </CardTitle>
-                <CardDescription>Verifique se a configuração está correta</CardDescription>
+                <CardTitle>Teste de Configuração</CardTitle>
+                <CardDescription>Verifique se sua configuração está correta</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Button
-                  onClick={handleTest}
+                <Button 
+                  onClick={handleTest} 
                   disabled={isTesting}
                   className="w-full"
                 >
                   {isTesting ? (
                     <>
-                      <TestTube className="h-4 w-4 mr-2 animate-spin" />
+                      <TestTube className="h-4 w-4 mr-2 animate-pulse" />
                       Testando...
                     </>
                   ) : (
@@ -334,35 +436,44 @@ export function NFeConfigDialog({ isOpen, onOpenChange }: NFeConfigDialogProps) 
                   )}
                 </Button>
 
-                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                  <div className="flex items-center gap-2 mb-2">
-                    <AlertTriangle className="h-4 w-4 text-yellow-600" />
-                    <span className="font-medium text-sm">Atenção</span>
+                {testResults && (
+                  <div className={`p-4 rounded-lg ${testResults.success ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'} border`}>
+                    <div className="flex items-center gap-2 mb-2">
+                      {testResults.success ? (
+                        <CheckCircle className="h-5 w-5 text-green-600" />
+                      ) : (
+                        <XCircle className="h-5 w-5 text-red-600" />
+                      )}
+                      <Badge variant={testResults.success ? 'default' : 'destructive'}>
+                        {testResults.success ? 'Sucesso' : 'Erro'}
+                      </Badge>
+                    </div>
+                    <p className="text-sm">{testResults.message}</p>
+                    {testResults.details && (
+                      <div className="mt-2 text-xs text-gray-600">
+                        <pre>{JSON.stringify(testResults.details, null, 2)}</pre>
+                      </div>
+                    )}
                   </div>
-                  <ul className="text-sm text-yellow-800 space-y-1">
-                    <li>• O teste pode levar alguns segundos para completar</li>
-                    <li>• Certifique-se que o certificado digital é válido</li>
-                    <li>• Verifique a conexão com os servidores da SEFAZ</li>
-                  </ul>
-                </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
 
         <div className="flex justify-end gap-2 mt-6">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={isLoading}>
             {isLoading ? (
               <>
-                <Settings className="h-4 w-4 mr-2 animate-spin" />
+                <Upload className="h-4 w-4 mr-2 animate-spin" />
                 Salvando...
               </>
             ) : (
               <>
-                <CheckCircle className="h-4 w-4 mr-2" />
+                <Upload className="h-4 w-4 mr-2" />
                 Salvar Configuração
               </>
             )}

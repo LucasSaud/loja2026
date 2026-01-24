@@ -12,23 +12,18 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
-import { 
-  FileText, 
-  CheckCircle, 
-  XCircle, 
-  AlertTriangle, 
-  Send, 
+import {
+  FileText,
+  CheckCircle,
+  XCircle,
+  Send,
   Eye,
   Download,
-  Search,
-  Settings,
-  Info,
   Loader2
 } from 'lucide-react';
 import type { Product, Customer } from '@/lib/types';
-import { nfeEmissionService } from '@/lib/nfe/service';
-import { nfeConfigService } from '@/lib/nfe/config';
-import type { EmissaoNFEDTO, NFeEmissionResult } from '@/lib/nfe';
+import type { NFeEmissionResult } from '@/lib/nfe';
+import { emitirNFe, type EmitirNFeDTO } from '../actions/nfe-actions';
 
 // Tipo local para CartItem
 interface CartItem {
@@ -36,6 +31,31 @@ interface CartItem {
   quantity: number;
   unit: string;
   discount: number;
+}
+
+// Tipo local para dados de emissão (simplificado para o client)
+interface EmissaoDataLocal {
+  naturezaOperacao: string;
+  numeroNota: number;
+  serie: string;
+  modalidadeFrete: number;
+  cliente: {
+    nome: string;
+    documento: string;
+    indicadorIEDestinatario: 1 | 2 | 9;
+  };
+  informacoesAdicionais?: string;
+  informacoesFisco?: string;
+  produtos: Array<{
+    produto: {
+      nome: string;
+      codigo: string;
+    };
+    fiscal: {
+      ncm: string;
+      cfop: string;
+    };
+  }>;
 }
 
 interface NFeEmissionDialogProps {
@@ -49,33 +69,34 @@ interface NFeEmissionDialogProps {
 }
 
 const CODIGOS_NCM_POPULARES = [
-  { codigo: '61000000', descricao: 'Vestuário e seus acessórios' },
-  { codigo: '62000000', descricao: 'Vestuário, exceto malhas' },
-  { codigo: '64000000', descricao: 'Calçados e polainas' },
-  { codigo: '99999999', descricao: 'Outros (não especificados)' },
+  { codigo: '61000000', descricao: 'Vestuario e seus acessorios' },
+  { codigo: '62000000', descricao: 'Vestuario, exceto malhas' },
+  { codigo: '64000000', descricao: 'Calcados e polainas' },
+  { codigo: '99999999', descricao: 'Outros (nao especificados)' },
 ];
 
 const CODIGOS_CFOP_VENDA = [
   { codigo: '5102', descricao: 'Venda de mercadoria adquirida ou recebida de terceiros' },
-  { codigo: '5101', descricao: 'Venda de produção do estabelecimento' },
-  { codigo: '5111', descricao: 'Venda de produção do estabelecimento em operação com produtos sujeitos ao regime de substituição tributária' },
+  { codigo: '5101', descricao: 'Venda de producao do estabelecimento' },
+  { codigo: '5111', descricao: 'Venda de producao do estabelecimento em operacao com produtos sujeitos ao regime de substituicao tributaria' },
 ];
 
-export function NFeEmissionDialog({ 
-  isOpen, 
-  onOpenChange, 
-  cartItems, 
-  total, 
-  customer, 
+export function NFeEmissionDialog({
+  isOpen,
+  onOpenChange,
+  cartItems,
+  total,
+  customer,
   paymentMethod,
-  onSaleComplete 
+  onSaleComplete
 }: NFeEmissionDialogProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
-  const [emissaoData, setEmissaoData] = useState<EmissaoNFEDTO | null>(null);
+  const [emissaoData, setEmissaoData] = useState<EmissaoDataLocal | null>(null);
   const [result, setResult] = useState<NFeEmissionResult | null>(null);
-  
+  const [currentTab, setCurrentTab] = useState('dados');
+
   // Limpar estado quando fechar
   useEffect(() => {
     if (!isOpen) {
@@ -83,31 +104,35 @@ export function NFeEmissionDialog({
       setCurrentTab('dados');
     }
   }, [isOpen]);
-  const [currentTab, setCurrentTab] = useState('dados');
 
-  // Inicializar dados de emissão quando o modal abrir
+  // Inicializar dados de emissao quando o modal abrir
   useEffect(() => {
     if (isOpen && cartItems.length > 0) {
-      const dadosBasicos = {
-        itens: cartItems,
-        total,
-        customer,
-        paymentMethod,
+      // Converter dados localmente (sem usar nfeConverterService)
+      const dto: EmissaoDataLocal = {
+        naturezaOperacao: 'VENDA DE MERCADORIA',
+        numeroNota: Math.floor(Math.random() * 900000) + 100000,
+        serie: '1',
+        modalidadeFrete: 9, // Sem frete
+        cliente: {
+          nome: customer?.name || 'CONSUMIDOR FINAL',
+          documento: customer?.cpfCnpj || '',
+          indicadorIEDestinatario: 9, // Nao contribuinte
+        },
+        produtos: cartItems.map(item => ({
+          produto: {
+            nome: item.product.name,
+            codigo: item.product.sku,
+          },
+          fiscal: {
+            ncm: '61000000', // Default para vestuario
+            cfop: '5102', // Venda de mercadoria
+          },
+        })),
       };
-
-      try {
-        const dto = nfeConverterService.converterVendaParaEmissao(dadosBasicos);
-        setEmissaoData(dto);
-      } catch (error) {
-        console.error('Erro ao converter dados:', error);
-        toast({
-          variant: 'destructive',
-          title: 'Erro na Conversão',
-          description: 'Não foi possível converter os dados para NF-e',
-        });
-      }
+      setEmissaoData(dto);
     }
-  }, [isOpen, cartItems, total, customer, paymentMethod]);
+  }, [isOpen, cartItems, customer]);
 
   const handleEmit = async () => {
     if (!emissaoData) return;
@@ -116,20 +141,39 @@ export function NFeEmissionDialog({
     setResult(null);
 
     try {
-      const dadosVenda = {
-        itens: cartItems,
+      // Preparar dados para a Server Action
+      const dadosEmissao: EmitirNFeDTO = {
+        itens: cartItems.map(item => ({
+          product: {
+            id: item.product.id,
+            name: item.product.name,
+            sku: item.product.sku,
+            salePrice: item.product.salePrice,
+            category: item.product.category || undefined,
+          },
+          quantity: item.quantity,
+          unit: item.unit,
+          discount: item.discount,
+        })),
         total,
-        customer,
+        customer: customer ? {
+          id: customer.id,
+          name: customer.name,
+          cpfCnpj: customer.cpfCnpj || undefined,
+          email: customer.email || undefined,
+          phone: customer.phone || undefined,
+        } : null,
         paymentMethod,
       };
 
-      const resultado = await nfeEmissionService.emitirNFe(dadosVenda);
+      // Chamar Server Action
+      const resultado = await emitirNFe(dadosEmissao);
       setResult(resultado);
 
       if (resultado.success) {
         toast({
           title: 'NF-e Emitida com Sucesso!',
-          description: `Número: ${resultado.numero} | Protocolo: ${resultado.protocolo}`,
+          description: `Numero: ${resultado.numero} | Protocolo: ${resultado.protocolo}`,
         });
 
         // Chamar callback se fornecido
@@ -142,15 +186,15 @@ export function NFeEmissionDialog({
       } else {
         toast({
           variant: 'destructive',
-          title: 'Erro na Emissão',
+          title: 'Erro na Emissao',
           description: resultado.erros?.join(', ') || 'Erro desconhecido',
         });
       }
     } catch (error) {
-      console.error('Erro na emissão:', error);
+      console.error('Erro na emissao:', error);
       toast({
         variant: 'destructive',
-        title: 'Erro na Emissão',
+        title: 'Erro na Emissao',
         description: error instanceof Error ? error.message : 'Erro desconhecido',
       });
     } finally {
@@ -158,14 +202,14 @@ export function NFeEmissionDialog({
     }
   };
 
-  const updateProduto = (index: number, field: string, value: any) => {
+  const updateProduto = (index: number, field: string, value: string) => {
     if (!emissaoData) return;
 
     const novosProdutos = [...emissaoData.produtos];
     const produto = novosProdutos[index];
 
     if (field.startsWith('fiscal.')) {
-      const fiscalField = field.replace('fiscal.', '');
+      const fiscalField = field.replace('fiscal.', '') as keyof typeof produto.fiscal;
       novosProdutos[index] = {
         ...produto,
         fiscal: {
@@ -174,11 +218,12 @@ export function NFeEmissionDialog({
         },
       };
     } else {
+      const produtoField = field as keyof typeof produto.produto;
       novosProdutos[index] = {
         ...produto,
         produto: {
           ...produto.produto,
-          [field]: value,
+          [produtoField]: value,
         },
       };
     }
@@ -189,7 +234,7 @@ export function NFeEmissionDialog({
     });
   };
 
-  const updateDados = (field: string, value: any) => {
+  const updateDados = (field: string, value: string | number | EmissaoDataLocal['cliente']) => {
     if (!emissaoData) return;
 
     setEmissaoData({
@@ -240,7 +285,7 @@ export function NFeEmissionDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
-            Emissão de Nota Fiscal Eletrônica
+            Emissao de Nota Fiscal Eletronica
           </DialogTitle>
           <DialogDescription>
             Revise os dados antes de emitir a NF-e
@@ -251,7 +296,7 @@ export function NFeEmissionDialog({
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="dados">Dados da NF-e</TabsTrigger>
             <TabsTrigger value="produtos">Produtos</TabsTrigger>
-            <TabsTrigger value="preview">Prévia</TabsTrigger>
+            <TabsTrigger value="preview">Previa</TabsTrigger>
             <TabsTrigger value="resultado">Resultado</TabsTrigger>
           </TabsList>
 
@@ -260,11 +305,11 @@ export function NFeEmissionDialog({
               <Card>
                 <CardHeader>
                   <CardTitle>Dados Gerais</CardTitle>
-                  <CardDescription>Informações básicas da NF-e</CardDescription>
+                  <CardDescription>Informacoes basicas da NF-e</CardDescription>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="naturezaOperacao">Natureza da Operação</Label>
+                    <Label htmlFor="naturezaOperacao">Natureza da Operacao</Label>
                     <Input
                       id="naturezaOperacao"
                       value={emissaoData.naturezaOperacao}
@@ -272,7 +317,7 @@ export function NFeEmissionDialog({
                     />
                   </div>
                   <div>
-                    <Label htmlFor="numeroNota">Número da Nota</Label>
+                    <Label htmlFor="numeroNota">Numero da Nota</Label>
                     <Input
                       id="numeroNota"
                       type="number"
@@ -281,7 +326,7 @@ export function NFeEmissionDialog({
                     />
                   </div>
                   <div>
-                    <Label htmlFor="serie">Série</Label>
+                    <Label htmlFor="serie">Serie</Label>
                     <Input
                       id="serie"
                       value={emissaoData.serie}
@@ -299,7 +344,7 @@ export function NFeEmissionDialog({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="0">Por conta do emitente</SelectItem>
-                        <SelectItem value="1">Por conta do destinatário</SelectItem>
+                        <SelectItem value="1">Por conta do destinatario</SelectItem>
                         <SelectItem value="2">Por conta de terceiros</SelectItem>
                         <SelectItem value="9">Sem transporte</SelectItem>
                       </SelectContent>
@@ -310,8 +355,8 @@ export function NFeEmissionDialog({
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Dados do Destinatário</CardTitle>
-                  <CardDescription>Informações do cliente</CardDescription>
+                  <CardTitle>Dados do Destinatario</CardTitle>
+                  <CardDescription>Informacoes do cliente</CardDescription>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-4">
                   <div>
@@ -351,7 +396,7 @@ export function NFeEmissionDialog({
                       <SelectContent>
                         <SelectItem value="1">Contribuinte ICMS</SelectItem>
                         <SelectItem value="2">Contribuinte Isento</SelectItem>
-                        <SelectItem value="9">Não Contribuinte</SelectItem>
+                        <SelectItem value="9">Nao Contribuinte</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -360,12 +405,12 @@ export function NFeEmissionDialog({
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Informações Adicionais</CardTitle>
-                  <CardDescription>Observações e informações complementares</CardDescription>
+                  <CardTitle>Informacoes Adicionais</CardTitle>
+                  <CardDescription>Observacoes e informacoes complementares</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <Label htmlFor="informacoesAdicionais">Informações Adicionais</Label>
+                    <Label htmlFor="informacoesAdicionais">Informacoes Adicionais</Label>
                     <Textarea
                       id="informacoesAdicionais"
                       value={emissaoData.informacoesAdicionais || ''}
@@ -374,7 +419,7 @@ export function NFeEmissionDialog({
                     />
                   </div>
                   <div>
-                    <Label htmlFor="informacoesFisco">Informações ao Fisco</Label>
+                    <Label htmlFor="informacoesFisco">Informacoes ao Fisco</Label>
                     <Textarea
                       id="informacoesFisco"
                       value={emissaoData.informacoesFisco || ''}
@@ -408,7 +453,7 @@ export function NFeEmissionDialog({
                             />
                           </div>
                           <div>
-                            <Label htmlFor={`produto-codigo-${index}`}>Código</Label>
+                            <Label htmlFor={`produto-codigo-${index}`}>Codigo</Label>
                             <Input
                               id={`produto-codigo-${index}`}
                               value={produto.produto.codigo}
@@ -465,9 +510,9 @@ export function NFeEmissionDialog({
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Eye className="h-5 w-5" />
-                  Prévia da NF-e
+                  Previa da NF-e
                 </CardTitle>
-                <CardDescription>Visualize como ficará a nota fiscal</CardDescription>
+                <CardDescription>Visualize como ficara a nota fiscal</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -475,8 +520,8 @@ export function NFeEmissionDialog({
                     <div>
                       <h4 className="font-medium">Dados Gerais</h4>
                       <p>Natureza: {emissaoData.naturezaOperacao}</p>
-                      <p>Número: {emissaoData.numeroNota}</p>
-                      <p>Série: {emissaoData.serie}</p>
+                      <p>Numero: {emissaoData.numeroNota}</p>
+                      <p>Serie: {emissaoData.serie}</p>
                     </div>
                     <div>
                       <h4 className="font-medium">Cliente</h4>
@@ -503,7 +548,7 @@ export function NFeEmissionDialog({
           <TabsContent value="resultado" className="mt-6">
             <Card>
               <CardHeader>
-                <CardTitle>Resultado da Emissão</CardTitle>
+                <CardTitle>Resultado da Emissao</CardTitle>
                 <CardDescription>Status da NF-e emitida</CardDescription>
               </CardHeader>
               <CardContent>
@@ -520,11 +565,11 @@ export function NFeEmissionDialog({
                           {result.success ? 'Emitida' : 'Erro'}
                         </Badge>
                       </div>
-                      
+
                       {result.success ? (
                         <div className="mt-3 space-y-2">
                           <p><strong>Chave:</strong> {result.chave}</p>
-                          <p><strong>Número:</strong> {result.numero}</p>
+                          <p><strong>Numero:</strong> {result.numero}</p>
                           <p><strong>Protocolo:</strong> {result.protocolo}</p>
                           <p><strong>Data:</strong> {result.dataAutorizacao}</p>
                           {result.danfe && (
@@ -573,7 +618,7 @@ export function NFeEmissionDialog({
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setIsPreview(!isPreview)}>
               <Eye className="h-4 w-4 mr-2" />
-              {isPreview ? 'Ocultar Prévia' : 'Ver Prévia'}
+              {isPreview ? 'Ocultar Previa' : 'Ver Previa'}
             </Button>
             {currentTab === 'dados' && (
               <Button onClick={handleEmit} disabled={isLoading}>
@@ -596,6 +641,3 @@ export function NFeEmissionDialog({
     </Dialog>
   );
 }
-
-// Import necessário
-import { nfeConverterService } from '@/lib/nfe/converter';

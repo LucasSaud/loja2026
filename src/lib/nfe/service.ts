@@ -4,9 +4,11 @@ import type {
   NFeStatusResult,
   EmissaoNFEDTO,
   NFePDVConfig,
-} from './types.js';
-import { nfeConfigService } from './config.js';
-import { nfeConverterService } from './converter.js';
+} from './types';
+import { nfeConfigService } from './config';
+import { nfeConverterService } from './converter';
+import { nfeAudit } from './audit';
+import { Sale } from '@/lib/types';
 
 /**
  * Serviço de emissão e gerenciamento de NF-e
@@ -30,15 +32,24 @@ export class NFeEmissionService {
    * Emite NF-e com tratamento de erros e retry
    */
   async emitirNFe(dadosVenda: any): Promise<NFeEmissionResult> {
+    const startTime = Date.now();
+    const invoiceNumber = Math.floor(Math.random() * 900000) + 100000;
+    const ambiente = 'producao'; // Default, poderia obter da config
+
+    // Log de início
+    await nfeAudit.logEmissionStart(dadosVenda, invoiceNumber.toString(), ambiente);
+
     try {
       console.log('🚀 Iniciando emissão de NF-e...');
 
       // Validar configuração
       const configValida = await this.validarConfiguracao();
       if (!configValida.sucesso) {
+        const error = `Configuração inválida: ${configValida.mensagem}`;
+        await nfeAudit.logEmissionFailed(error, dadosVenda.id || 'unknown', ambiente, Date.now() - startTime);
         return {
           success: false,
-          erros: [`Configuração inválida: ${configValida.mensagem}`],
+          erros: [error],
         };
       }
 
@@ -49,18 +60,30 @@ export class NFeEmissionService {
       // Emitir com retry
       const resultado = await this.emitirComRetry(dadosNFe);
 
+      const duration = Date.now() - startTime;
+
       if (resultado.success) {
         console.log('✅ NF-e emitida com sucesso:', resultado.chave);
+        await nfeAudit.logEmissionSuccess(resultado, duration, dadosVenda.id || 'unknown');
         return resultado;
       } else {
         console.error('❌ Falha na emissão:', resultado.erros);
+        await nfeAudit.logEmissionFailed(
+          resultado.erros?.join(', ') || 'Falha na emissão', 
+          dadosVenda.id || 'unknown', 
+          ambiente, 
+          duration
+        );
         return resultado;
       }
     } catch (error) {
+      const duration = Date.now() - startTime;
+      const errorMessage = `Erro interno: ${error instanceof Error ? error.message : 'Erro desconhecido'}`;
       console.error('❌ Erro ao emitir NF-e:', error);
+      await nfeAudit.logEmissionFailed(errorMessage, dadosVenda.id || 'unknown', ambiente, duration);
       return {
         success: false,
-        erros: [`Erro interno: ${error instanceof Error ? error.message : 'Erro desconhecido'}`],
+        erros: [errorMessage],
       };
     }
   }
@@ -71,6 +94,9 @@ export class NFeEmissionService {
   async consultarNFe(chave: string): Promise<NFeConsultaResult> {
     try {
       console.log('🔍 Consultando NF-e:', chave);
+
+      // Log de consulta
+      await nfeAudit.logNFeConsulta(chave);
 
       const nfeWizard = nfeConfigService.getNFeWizard();
       const resultado = await nfeWizard.NFE_ConsultaProtocolo(chave);

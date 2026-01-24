@@ -1,6 +1,12 @@
 /**
- * Ponto de entrada principal para módulo NFe
- * Exporta todos os tipos, serviços e utilitários
+ * Ponto de entrada principal para modulo NFe
+ *
+ * IMPORTANTE: Este arquivo exporta APENAS tipos e constantes
+ * que sao seguros para uso em Client Components.
+ *
+ * Para servicos (que usam nfewizard-io), importe diretamente
+ * de './config.js' ou './service.js' APENAS em Server Actions
+ * ou arquivos com 'use server'.
  */
 
 // Tipos
@@ -49,10 +55,7 @@ export type {
   NFeEmissionResult,
   NFeConsultaResult,
   NFeStatusResult,
-} from './types.js';
-
-// Serviços
-export { NFeConfigService, nfeConfigService } from './config.js';
+} from './types';
 
 // Constantes
 export {
@@ -60,4 +63,10 @@ export {
   MODALIDADE_FRETE,
   TIPOS_AMBIENTE,
   TIPOS_DOCUMENTO,
-} from './types.js';
+} from './types';
+
+// NOTA: NFeConfigService e nfeConfigService NAO sao exportados aqui
+// pois dependem de nfewizard-io (Node.js only).
+// Para usar esses servicos, importe diretamente em Server Actions:
+//   import { nfeConfigService } from '@/lib/nfe/config';
+//   import { nfeEmissionService } from '@/lib/nfe/service';

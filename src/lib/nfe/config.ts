@@ -1,5 +1,6 @@
 import NFeWizard from 'nfewizard-io';
-import { type NFeWizardConfig, type NFePDVConfig, TIPOS_AMBIENTE } from './types.js';
+import { type NFeWizardConfig, type NFePDVConfig, TIPOS_AMBIENTE } from './types';
+import { nfeAudit } from './audit';
 
 /**
  * Serviço de configuração e inicialização da biblioteca NFeWizard

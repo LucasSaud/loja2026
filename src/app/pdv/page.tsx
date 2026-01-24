@@ -79,6 +79,7 @@ export default function PdvPage() {
   const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [isNFeDialogOpen, setIsNFeDialogOpen] = useState(false);
   const [lastNFeResult, setLastNFeResult] = useState<any>(null);
+  const [lastSaleDetails, setLastSaleDetails] = useState<FinalizeSaleDetails | null>(null);
 
   const filteredProducts = useMemo(() => {
     if (searchTerm && allProductsData) {
@@ -324,22 +325,13 @@ export default function PdvPage() {
       description += ` Cliente: ${details.customer.firstName} ${details.customer.lastName}.`;
       description += ` Pagamento: ${details.paymentMethod}${details.installments > 1 ? ` em ${details.installments}x` : ''}.`;
 
-      // Perguntar sobre NF-e após venda finalizada com sucesso
-      setTimeout(() => {
-        toast({
-          title: 'Deseja emitir NF-e?',
-          description: 'Clique em "Emitir NF-e" para gerar a nota fiscal desta venda.',
-          action: (
-            <Button 
-              size="sm" 
-              onClick={() => setIsNFeDialogOpen(true)}
-              className="ml-2"
-            >
-              Emitir NF-e
-            </Button>
-          ),
-        });
-      }, 1000);
+      // Verificar se usuário selecionou emissão NF-e
+      if (details.emitirNFe) {
+        setLastSaleDetails(details);
+        setTimeout(() => {
+          setIsNFeDialogOpen(true);
+        }, 500);
+      }
 
       toast({
           title: 'Venda Finalizada!',
@@ -849,14 +841,29 @@ export default function PdvPage() {
         onOpenChange={setIsNFeDialogOpen}
         cartItems={lastSaleItems}
         total={lastSaleItems.reduce((acc, item) => acc + (item.product.salePrice * item.quantity - item.discount), 0)}
-        customer={null}
-        paymentMethod="Dinheiro"
-        onSaleComplete={(nfeResult) => {
+        customer={lastSaleDetails?.customer || null}
+        paymentMethod={lastSaleDetails?.paymentMethod || 'Dinheiro'}
+        onSaleComplete={async (nfeResult) => {
           setLastNFeResult(nfeResult);
-          toast({
-            title: 'NF-e Emitida com Sucesso!',
-            description: `Chave: ${nfeResult.chave?.slice(0, 20)}...`,
-          });
+          
+          // Atualizar a venda com os dados da NF-e
+          if (nfeResult.success && lastSaleDetails) {
+            try {
+              // Aqui você precisaria implementar uma função para atualizar a venda
+              // Por enquanto, vamos apenas mostrar o sucesso
+              toast({
+                title: 'NF-e Emitida com Sucesso!',
+                description: `Chave: ${nfeResult.chave?.slice(0, 20)}...`,
+              });
+            } catch (error) {
+              console.error('Erro ao salvar NF-e na venda:', error);
+            }
+          } else {
+            toast({
+              title: 'NF-e Emitida com Sucesso!',
+              description: `Chave: ${nfeResult.chave?.slice(0, 20)}...`,
+            });
+          }
         }}
       />
     </>

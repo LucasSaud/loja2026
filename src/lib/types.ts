@@ -94,6 +94,18 @@ export type SaleItem = {
 
 export type TermPaymentMethod = 'Boleto' | 'Transferencia' | 'Cheque' | 'Outro';
 
+export type NFeData = {
+    chave?: string;
+    numero?: number;
+    serie?: string;
+    protocolo?: string;
+    dataAutorizacao?: string;
+    status?: string;
+    urlConsulta?: string;
+    xml?: string;
+    danfe?: string;
+};
+
 export type Sale = {
     id: string;
     employeeId: string;
@@ -108,6 +120,7 @@ export type Sale = {
     status: 'Pago' | 'Pendente' | 'Cancelado';
     customerCPF?: string;
     cardNumber?: string;
+    nfeData?: NFeData;
 };
 
 export type PixKeyType = 'email' | 'cpf' | 'cnpj' | 'telefone' | 'aleatoria';
