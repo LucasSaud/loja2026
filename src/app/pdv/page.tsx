@@ -307,7 +307,7 @@ export default function PdvPage() {
       total: subtotal,
       paymentMethod: details.paymentMethod,
       installments: details.installments,
-      date: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
       dueDate: details.dueDate,
       termPaymentMethod: details.termPaymentMethod,
       status: saleStatus,

@@ -113,15 +113,15 @@ export function SalesHistory({
 
     if (dateRange?.from) {
         filtered = filtered.filter(sale => {
-            const saleDate = new Date(sale.date);
-            const from = dateRange.from!;
-            from.setHours(0, 0, 0, 0);
+            const saleDate = new Date(sale.createdAt);
+            const fromDate = new Date(dateRange.from!);
+            fromDate.setHours(0, 0, 0, 0);
             if (dateRange.to) {
-                const to = dateRange.to;
-                to.setHours(23, 59, 59, 999);
-                return saleDate >= from && saleDate <= to;
+                const toDate = new Date(dateRange.to);
+                toDate.setHours(23, 59, 59, 999);
+                return saleDate >= fromDate && saleDate <= toDate;
             }
-            return saleDate >= from;
+            return saleDate >= fromDate;
         });
     }
 
@@ -129,7 +129,7 @@ export function SalesHistory({
       filtered = filtered.filter((sale) => sale.status === selectedStatus);
     }
     
-    return filtered.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [sales, selectedStatus, dateRange]);
 
 
@@ -202,7 +202,7 @@ export function SalesHistory({
                                         {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                                     </Button>
                                 </TableCell>
-                                <TableCell>{formatDate(sale.date)}</TableCell>
+                                <TableCell>{formatDate(sale.createdAt)}</TableCell>
                                 <TableCell>{getCustomerName(sale.customerId || '')}</TableCell>
                                 <TableCell>{getEmployeeName(sale.employeeId)}</TableCell>
                                 <TableCell>

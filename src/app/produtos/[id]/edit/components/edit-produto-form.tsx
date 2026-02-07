@@ -53,7 +53,7 @@ const formSchema = z.object({
     .refine((val) => !isNaN(parseInt(val, 10)) && parseInt(val, 10) >= 0, {
       message: 'Estoque mínimo deve ser um número não negativo.',
     }),
-  purchasePrice: z
+  costPrice: z
     .string()
     .refine((val) => !isNaN(parseFloat(val)), { message: 'Preço de compra inválido.' }),
   salePrice: z
@@ -97,7 +97,7 @@ export function EditProdutoForm({ productId }: EditProdutoFormProps) {
         supplierId: '',
         stock: '0',
         minStock: '5',
-        purchasePrice: '0',
+        costPrice: '0',
         salePrice: '0',
         description: '',
     },
@@ -114,7 +114,7 @@ export function EditProdutoForm({ productId }: EditProdutoFormProps) {
         gender: product.gender,
         stock: String(product.stock),
         minStock: String(product.minStock || 5),
-        purchasePrice: String(product.purchasePrice),
+        costPrice: String(product.costPrice),
         salePrice: String(product.salePrice),
         description: product.description,
       });
@@ -132,7 +132,7 @@ export function EditProdutoForm({ productId }: EditProdutoFormProps) {
         supplierId: values.supplierId === 'none' ? undefined : values.supplierId,
         stock: Number(values.stock),
         minStock: Number(values.minStock),
-        purchasePrice: Number(values.purchasePrice),
+        costPrice: Number(values.costPrice),
         salePrice: Number(values.salePrice),
         description: values.description || '',
         color: values.color,
@@ -195,7 +195,7 @@ export function EditProdutoForm({ productId }: EditProdutoFormProps) {
     try {
       const result = await suggestPriceAction({
         productName: values.name,
-        purchasePrice: parseFloat(values.purchasePrice),
+        costPrice: parseFloat(values.costPrice),
         marketData: 'Forte demanda no mercado de moda casual',
         competitorPricing: 'Concorrentes vendem itens similares entre R$10 a R$50 mais caro',
         inventoryLevel: parseInt(values.stock),
@@ -391,7 +391,7 @@ export function EditProdutoForm({ productId }: EditProdutoFormProps) {
           />
           <FormField
             control={form.control}
-            name="purchasePrice"
+            name="costPrice"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Preço de Compra (R$)</FormLabel>

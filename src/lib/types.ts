@@ -13,16 +13,26 @@ export type Product = {
   sku: string;
   stock: number;
   minStock: number;
-  purchasePrice: number;
+  costPrice: number;
   salePrice: number;
   categoryId?: string;
   category?: string; // For backward compatibility
-  size: string;
-  color: string;
+  brand: string;
   gender: 'Masculino' | 'Feminino' | 'Unissex';
+  color: string;
+  size: string;
+  material?: string;
   supplierId?: string;
+  barcode?: string;
+  imageUrl?: string;
   description: string;
-  // Campos fiscais para NF-e
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+// Campos fiscais para NF-e (separado do Product core)
+export type ProductFiscalData = {
   ncm?: string;
   cfop?: string;
   cest?: string;
@@ -33,6 +43,44 @@ export type Product = {
   pisAliquota?: number;
   cofinsCst?: string;
   cofinsAliquota?: number;
+};
+
+export type ProductWithFiscal = Product & ProductFiscalData;
+
+// Store - Configurações da loja
+export type Store = {
+  id: string;
+  name: string;
+  document?: string;
+  logoUrl?: string;
+  phoneNumber?: string;
+  email?: string;
+  address?: string;
+  pixKeyType?: PixKeyType;
+  pixKeyValue?: string;
+  createdAt: Date;
+};
+
+// Inventory Movement - Movimentações de estoque
+export type InventoryMovement = {
+  id: string;
+  productId: string;
+  type: 'Entrada' | 'Saída' | 'Ajuste';
+  quantity: number;
+  reason: string;
+  referenceId?: string;
+  createdAt: Date;
+};
+
+// Cash Flow - Fluxo de caixa
+export type CashFlow = {
+  id: string;
+  type: 'Entrada' | 'Saída';
+  category: 'Venda' | 'Pagamento' | 'Recebimento' | 'Despesa' | 'Saque' | 'Depósito';
+  description: string;
+  amount: number;
+  referenceId?: string;
+  createdAt: Date;
 };
 
 export type RecentSale = {
@@ -50,39 +98,14 @@ export type Customer = {
   firstName: string;
   lastName: string;
   email: string;
-  phoneNumber?: string;
+  phone?: string;
   address?: string;
   cpf?: string;
   birthDate?: string;
   sex?: 'Masculino' | 'Feminino' | 'Outro';
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
-};
-
-export type Employee = {
-    id: string;
-    employeeCode: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    phoneNumber?: string;
-    address?: string;
-    cpf?: string;
-    role: string;
-    createdAt: string;
-    updatedAt: string;
-}
-
-export type Supplier = {
-    id: string;
-    name: string;
-    cnpj?: string;
-    contactName?: string;
-    email: string;
-    phoneNumber?: string;
-    address?: string;
-    createdAt: string;
-    updatedAt: string;
 };
 
 export type SaleItem = {
@@ -114,10 +137,26 @@ export type Sale = {
     total: number;
     paymentMethod: 'Cartão' | 'PIX' | 'Dinheiro' | 'À Vista' | 'Prazo' | 'Parcelado' | 'Indefinido';
     installments: number;
-    date: string;
+    createdAt: string;
     dueDate?: string;
     termPaymentMethod?: TermPaymentMethod;
     status: 'Pago' | 'Pendente' | 'Cancelado';
+    customerCPF?: string;
+    cardNumber?: string;
+    nfeData?: NFeData;
+};
+
+// Tipos de negócio que extendem o Sale core
+export type SaleWithItems = Sale & {
+    items: SaleItem[];
+};
+
+export type SaleWithBusiness = SaleWithItems & {
+    // employee?: Employee; // Complementado quando necessário
+    // customer?: Customer; // Complementado quando necessário
+    dueDate?: Date;
+    termPaymentMethod?: TermPaymentMethod;
+    installments?: number;
     customerCPF?: string;
     cardNumber?: string;
     nfeData?: NFeData;
@@ -129,7 +168,7 @@ export type StoreConfig = {
   storeName: string;
   cnpj?: string;
   address?: string;
-  phone?: string;
+  phoneNumber?: string;
   pixKeyType?: PixKeyType;
   pixKeyValue?: string;
 };

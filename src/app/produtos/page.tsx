@@ -29,7 +29,7 @@ export default function ProdutosPage() {
       };
     }
     const totalItemsInStock = products.reduce((acc, product) => acc + product.stock, 0);
-    const inventoryValueCost = products.reduce((acc, product) => acc + product.stock * product.purchasePrice, 0);
+    const inventoryValueCost = products.reduce((acc, product) => acc + product.stock * product.costPrice, 0);
     const inventoryValueSale = products.reduce((acc, product) => acc + product.stock * product.salePrice, 0);
     const lowStockItems = products.filter(p => p.stock < 10).length;
 

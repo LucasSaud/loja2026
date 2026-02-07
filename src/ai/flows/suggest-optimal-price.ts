@@ -17,7 +17,7 @@ const SuggestOptimalPriceInputSchema = z.object({
   marketData: z.string().describe('The recent market data for the product.'),
   competitorPricing: z.string().describe('The competitor pricing for the product.'),
   inventoryLevel: z.number().describe('The current inventory level of the product.'),
-  purchasePrice: z.number().describe('The purchase price of the product.'),
+  costPrice: z.number().describe('The purchase price of the product.'),
 });
 export type SuggestOptimalPriceInput = z.infer<typeof SuggestOptimalPriceInputSchema>;
 
@@ -35,7 +35,7 @@ const prompt = ai.definePrompt({
   name: 'suggestOptimalPricePrompt',
   input: {schema: SuggestOptimalPriceInputSchema},
   output: {schema: SuggestOptimalPriceOutputSchema},
-  prompt: `You are an AI pricing strategist for a clothing store. Based on the following information, suggest an optimal sales price for the product and explain your reasoning.\n\nProduct Name: {{{productName}}}\nMarket Data: {{{marketData}}}\nCompetitor Pricing: {{{competitorPricing}}}\nInventory Level: {{{inventoryLevel}}}\nPurchase Price: {{{purchasePrice}}}\n\nSuggested Price: \nReasoning: `,
+  prompt: `You are an AI pricing strategist for a clothing store. Based on the following information, suggest an optimal sales price for the product and explain your reasoning.\n\nProduct Name: {{{productName}}}\nMarket Data: {{{marketData}}}\nCompetitor Pricing: {{{competitorPricing}}}\nInventory Level: {{{inventoryLevel}}}\nPurchase Price: {{{costPrice}}}\n\nSuggested Price: \nReasoning: `,
 });
 
 const suggestOptimalPriceFlow = ai.defineFlow(

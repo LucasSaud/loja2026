@@ -97,7 +97,7 @@ export default function Home() {
   const totalProducts = useMemo(() => mounted ? products.reduce((acc, product) => acc + product.stock, 0) : 0, [products, mounted]);
   const pendingCount = useMemo(() => mounted ? sales.filter(s => s.status === 'Pendente').length : 0, [sales, mounted]);
   const recentCount = useMemo(() => mounted ? recentSales.length : 0, [recentSales, mounted]);
-  const todaySalesCount = useMemo(() => mounted ? sales.filter(s => new Date(s.date).toDateString() === new Date().toDateString()).length : 0, [sales, mounted]);
+  const todaySalesCount = useMemo(() => mounted ? sales.filter(s => new Date(s.createdAt).toDateString() === new Date().toDateString()).length : 0, [sales, mounted]);
 
   let lastEmployeeId: string | null = null;
 
@@ -218,7 +218,7 @@ export default function Home() {
                                 })}
                                 </ul>
                             </TableCell>
-                            <TableCell className="py-2 px-4">{formatDate(sale.date)}</TableCell>
+                            <TableCell className="py-2 px-4">{formatDate(sale.createdAt)}</TableCell>
                             <TableCell className="py-2 px-4">
                               <Badge variant="secondary" className="bg-gray-200 text-black">{formatPaymentMethod(sale)}</Badge>
                             </TableCell>

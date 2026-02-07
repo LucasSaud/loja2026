@@ -142,12 +142,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    if (!body.customerId) {
-      return NextResponse.json(
-        { error: 'Cliente é obrigatório' },
-        { status: 400 }
-      );
-    }
+    // customerId não é obrigatório (venda para consumidor final)
 
     // Calcular totais da venda
     const discount = 0; // TODO: implementar desconto na venda

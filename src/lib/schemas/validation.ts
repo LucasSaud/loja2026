@@ -103,9 +103,13 @@ export const saleItemSchema = z.object({
 
 export const createSaleSchema = z.object({
   customerId: z.string().optional(), // optional for "Consumidor Final"
+  employeeId: z.string().min(1, 'ID do funcionário é obrigatório'),
   paymentMethod: z.enum(['Dinheiro', 'Cartão', 'PIX', 'Transferência', 'Fiado'], {
     errorMap: () => ({ message: 'Método de pagamento inválido' })
   }),
+  subtotal: z.number().min(0, 'Subtotal deve ser positivo').optional(),
+  discount: z.number().min(0, 'Desconto deve ser positivo').default(0),
+  observations: z.string().max(1000, 'Observações muito longas').optional(),
   items: z.array(saleItemSchema).min(1, 'Pelo menos um item é obrigatório').max(100, 'Muitos itens na venda'),
 });
 

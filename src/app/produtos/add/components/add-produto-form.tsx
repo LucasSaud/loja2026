@@ -42,7 +42,7 @@ const formSchema = z.object({
   supplierId: z.string().optional(),
   stock: z.string().refine((val) => !isNaN(parseInt(val, 10)) && parseInt(val, 10) >= 0, { message: 'Estoque deve ser um número não negativo.' }),
   minStock: z.string().refine((val) => !isNaN(parseInt(val, 10)) && parseInt(val, 10) >= 0, { message: 'Estoque mínimo deve ser um número não negativo.' }),
-  purchasePrice: z.string().refine((val) => !isNaN(parseFloat(val)), { message: 'Preço de compra inválido.' }),
+  costPrice: z.string().refine((val) => !isNaN(parseFloat(val)), { message: 'Preço de compra inválido.' }),
   salePrice: z.string().refine((val) => !isNaN(parseFloat(val)), { message: 'Preço de venda inválido.' }),
   description: z.string().optional(),
 });
@@ -79,7 +79,7 @@ export function AddProdutoForm() {
       supplierId: '',
       stock: '0',
       minStock: '5',
-      purchasePrice: '0',
+      costPrice: '0',
       salePrice: '0',
       description: '',
     },
@@ -98,7 +98,7 @@ export function AddProdutoForm() {
           supplierId: productToDuplicate.supplierId,
           stock: '0', // Reset stock for new product
           minStock: String(productToDuplicate.minStock || 5),
-          purchasePrice: String(productToDuplicate.purchasePrice),
+          costPrice: String(productToDuplicate.costPrice),
           salePrice: String(productToDuplicate.salePrice),
           description: productToDuplicate.description || '',
         });
@@ -117,7 +117,7 @@ export function AddProdutoForm() {
         name: values.name,
         stock: Number(values.stock),
         minStock: Number(values.minStock || 5),
-        purchasePrice: Number(values.purchasePrice),
+        costPrice: Number(values.costPrice),
         salePrice: Number(values.salePrice),
         categoryId: values.categoryId,
         supplierId: values.supplierId === 'none' ? undefined : values.supplierId,
@@ -174,7 +174,7 @@ export function AddProdutoForm() {
     try {
       const result = await suggestPriceAction({
         productName: values.name,
-        purchasePrice: parseFloat(values.purchasePrice),
+        costPrice: parseFloat(values.costPrice),
         marketData: "Forte demanda no mercado de moda casual",
         competitorPricing: "Concorrentes vendem itens similares entre R$10 a R$50 mais caro",
         inventoryLevel: parseInt(values.stock),
@@ -350,7 +350,7 @@ export function AddProdutoForm() {
           />
           <FormField
             control={form.control}
-            name="purchasePrice"
+            name="costPrice"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Preço de Compra (R$)</FormLabel>
