@@ -11,6 +11,23 @@
   }
 }
 
+/* Tamanhos da barra lateral do PDV — responsivos por altura de viewport.
+   Em telas baixas (ex.: MacBook 11") os 10 itens + logo não cabem com o tile
+   de 48px; aqui encolhemos o tile só quando a altura é pequena, preservando
+   o design original em monitores de altura normal. */
+:root {
+  --pdv-tile: 48px;   /* tile do ícone (padrão atual) */
+  --pdv-icon: 28px;   /* ícone dentro do tile */
+  --pdv-item-h: 60px; /* altura da hit-area de cada item */
+}
+
+@media (max-height: 740px) {
+  :root { --pdv-tile: 40px; --pdv-icon: 22px; --pdv-item-h: 46px; }
+}
+@media (max-height: 640px) {
+  :root { --pdv-tile: 36px; --pdv-icon: 20px; --pdv-item-h: 40px; }
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

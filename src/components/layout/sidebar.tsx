@@ -26,9 +26,11 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const ITEM_HEIGHT = 60; // hit-area + respiro
-const TILE_SIZE = 48;   // tile 48x48 (exigido)
-const ICON_SIZE = 28;   // desenho do ícone dentro do tile
+// Tamanhos vindos de CSS vars (globals.css) — responsivos por altura de
+// viewport para caber todos os itens em telas baixas (ex.: MacBook 11").
+const ITEM_HEIGHT = 'var(--pdv-item-h)'; // hit-area + respiro
+const TILE_SIZE = 'var(--pdv-tile)';     // tile 48x48 em telas normais
+const ICON_SIZE = 'var(--pdv-icon)';     // desenho do ícone dentro do tile
 
 type MenuItem = {
   href: string;
@@ -91,7 +93,7 @@ export function AppSidebar() {
                   isActive={isActive}
                   tooltip={{ children: label, side: 'right', align: 'center' }}
                   className="justify-center"
-                  style={{ height: `${ITEM_HEIGHT}px`, width: '100%' }}
+                  style={{ height: ITEM_HEIGHT, width: '100%' }}
                 >
                   <Link
                     href={href}
