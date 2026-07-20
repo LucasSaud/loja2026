@@ -253,6 +253,7 @@ CREATE TABLE IF NOT EXISTS stores (
   phone TEXT,
   email TEXT,
   address TEXT,
+  city TEXT,
   pix_key_type TEXT,
   pix_key_value TEXT,
   created_at INTEGER NOT NULL
@@ -453,6 +454,7 @@ function initializeDatabase() {
     const tableInfo = db.prepare('PRAGMA table_info(stores)').all();
     const hasPixKeyType = tableInfo.some(col => col.name === 'pix_key_type');
     const hasPixKeyValue = tableInfo.some(col => col.name === 'pix_key_value');
+    const hasCity = tableInfo.some(col => col.name === 'city');
 
     if (!hasPixKeyType) {
       db.exec('ALTER TABLE stores ADD COLUMN pix_key_type TEXT');
@@ -462,6 +464,11 @@ function initializeDatabase() {
     if (!hasPixKeyValue) {
       db.exec('ALTER TABLE stores ADD COLUMN pix_key_value TEXT');
       console.log('✅ Coluna pix_key_value adicionada');
+    }
+
+    if (!hasCity) {
+      db.exec('ALTER TABLE stores ADD COLUMN city TEXT');
+      console.log('✅ Coluna city adicionada');
     }
 
     console.log('✅ Schema criado/atualizado com sucesso');

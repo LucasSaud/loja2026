@@ -10,6 +10,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { payload as generatePixPayload, PixSVG } from '@/lib/pix';
 import type { PixKeyType } from '@/lib/types';
@@ -41,6 +42,12 @@ export function PixPaymentDialog({
 }: PixPaymentDialogProps) {
   const { toast } = useToast();
   const [qrCodeKey, setQrCodeKey] = useState<number>(0); // Force re-render of QR code
+  const [confirmedReceipt, setConfirmedReceipt] = useState(false); // Confirmação manual do recebimento
+
+  // Reinicia a confirmação sempre que o dialog abre/fecha
+  useEffect(() => {
+    setConfirmedReceipt(false);
+  }, [isOpen]);
 
   // Generate PIX payload using useMemo to avoid unnecessary re-computations
   const pixPayload = useMemo(() => {
@@ -160,6 +167,17 @@ export function PixPaymentDialog({
               {pixKeyValue}
             </p>
           </div>
+
+          <label className="flex items-start gap-2 rounded-md border bg-muted/40 p-3 cursor-pointer">
+            <Checkbox
+              checked={confirmedReceipt}
+              onCheckedChange={(v) => setConfirmedReceipt(v === true)}
+              className="mt-0.5"
+            />
+            <span className="text-sm">
+              Confirmo que <strong>recebi o pagamento</strong> no meu aplicativo do banco.
+            </span>
+          </label>
         </div>
         <DialogFooter className="flex-col gap-2 sm:flex-row">
           <div className="flex gap-2 w-full sm:w-auto">
@@ -181,7 +199,7 @@ export function PixPaymentDialog({
               Cancelar
             </Button>
           </div>
-          <Button onClick={handleConfirm} className="w-full sm:w-auto">
+          <Button onClick={handleConfirm} disabled={!confirmedReceipt} className="w-full sm:w-auto">
             Confirmar Pagamento
           </Button>
         </DialogFooter>

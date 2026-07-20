@@ -113,7 +113,7 @@ export default class PIX {
 
         this._props = {
             pixkey: pixkey.replace(/\s/gim, '').substring(0, 77),
-            merchant: PIX.removeAccent(merchant, /[^a-z\s]/gim).substring(0, 80),
+            merchant: PIX.removeAccent(merchant, /[^a-z\s]/gim).substring(0, 25),
             city: PIX.removeAccent(city, /[^a-z\s]/gim).substring(0, 80),
             cep: cep ? cep.replace(/[^0-9]/gim, '').substring(0, 8) : null,
             code: PIX.removeAccent(code || '', /[^a-z0-9]/gim).substring(0, 25).toUpperCase() || '***',

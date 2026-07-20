@@ -28,11 +28,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useData } from '@/lib/data';
 import type { StoreConfig, PixKeyType } from '@/lib/types';
 import { formatPhoneNumber } from '@/lib/utils';
+import { normalizePixKey, validatePixKey } from '@/lib/pix/key';
 
 const formSchema = z.object({
   storeName: z.string().min(2, { message: 'O nome da loja é obrigatório.' }),
   cnpj: z.string().optional(),
   address: z.string().optional(),
+  city: z.string().optional(),
   phone: z.string().optional(),
   pixKeyType: z.enum(['email', 'cpf', 'cnpj', 'telefone', 'aleatoria']).optional(),
   pixKeyValue: z.string().optional(),
@@ -53,13 +55,14 @@ export function ConfigForm() {
 
 
 
-  const form = useForm<StoreConfig>({
+  const form = useForm({
     mode: 'onChange', // Enable real-time validation
     resolver: zodResolver(formSchema),
     defaultValues: {
       storeName: '',
       cnpj: '',
       address: '',
+      city: '',
       phone: '',
       pixKeyType: undefined,
       pixKeyValue: '',
@@ -77,11 +80,24 @@ export function ConfigForm() {
     }
   }, [configData, form]);
 
-  async function onSubmit(values: StoreConfig) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    // Normaliza e valida a chave PIX conforme o tipo selecionado
+    let pixKeyValue = values.pixKeyValue;
+    if (values.pixKeyType && values.pixKeyValue) {
+      const erro = validatePixKey(values.pixKeyType, values.pixKeyValue);
+      if (erro) {
+        form.setError('pixKeyValue', { message: erro });
+        toast({ variant: 'destructive', title: 'Chave PIX inválida', description: erro });
+        return;
+      }
+      pixKeyValue = normalizePixKey(values.pixKeyType, values.pixKeyValue);
+    }
+
     try {
       saveConfig({
         ...values,
         phone: values.phone?.replace(/\D/g, ''),
+        pixKeyValue,
       });
       toast({
         title: 'Sucesso!',
@@ -162,6 +178,19 @@ export function ConfigForm() {
                 <FormLabel>Endereço</FormLabel>
                 <FormControl>
                   <Input placeholder="Rua, Número, Bairro, Cidade - Estado" {...field} value={field.value || ''} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="city"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Cidade (recebedor PIX)</FormLabel>
+                <FormControl>
+                  <Input placeholder="Ex: São Paulo" {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

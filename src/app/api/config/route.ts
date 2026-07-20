@@ -28,6 +28,7 @@ export async function GET() {
       storeName: storeData.name,
       cnpj: storeData.document || undefined,
       address: storeData.address || undefined,
+      city: storeData.city || undefined,
       phone: storeData.phone || undefined,
       pixKeyType: storeData.pix_key_type || undefined,
       pixKeyValue: storeData.pix_key_value || undefined
@@ -57,6 +58,7 @@ export async function PUT(request: NextRequest) {
         name: config.storeName,
         document: config.cnpj,
         address: config.address,
+        city: config.city,
         phone: config.phone,
         pixKeyType: config.pixKeyType,
         pixKeyValue: config.pixKeyValue,
@@ -70,6 +72,7 @@ export async function PUT(request: NextRequest) {
           name: config.storeName,
           document: config.cnpj,
           address: config.address,
+          city: config.city,
           phone: config.phone,
           pixKeyType: config.pixKeyType,
           pixKeyValue: config.pixKeyValue
