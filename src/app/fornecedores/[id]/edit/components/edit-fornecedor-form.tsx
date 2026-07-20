@@ -68,7 +68,7 @@ export function EditFornecedorForm({ supplierId }: EditFornecedorFormProps) {
     if (supplier) {
       form.reset({
         ...supplier,
-        phoneNumber: supplier.phoneNumber ? formatPhoneNumber(supplier.phoneNumber) : '',
+        phoneNumber: supplier.phone ? formatPhoneNumber(supplier.phone) : '',
       });
     }
   }, [supplier, form]);
@@ -79,7 +79,7 @@ export function EditFornecedorForm({ supplierId }: EditFornecedorFormProps) {
       updateSupplier({
         ...supplier,
         ...values,
-        phoneNumber: values.phoneNumber?.replace(/\D/g, '') || '',
+        phone: values.phoneNumber?.replace(/\D/g, '') || '',
       });
       toast({
         title: 'Sucesso!',

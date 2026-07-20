@@ -72,9 +72,9 @@ export function ClientesTable({ data }: ClientesTableProps) {
       header: 'Email',
     },
     {
-      accessorKey: 'phoneNumber',
+      accessorKey: 'phone',
       header: 'Telefone',
-      cell: ({ row }) => row.original.phoneNumber ? formatPhoneNumber(row.original.phoneNumber) : '',
+      cell: ({ row }) => row.original.phone ? formatPhoneNumber(row.original.phone) : '',
     },
     {
       accessorKey: 'cpf',

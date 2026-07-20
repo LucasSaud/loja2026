@@ -79,9 +79,9 @@ export function FornecedoresTable({ data }: FornecedoresTableProps) {
       header: 'Email',
     },
     {
-      accessorKey: 'phoneNumber',
+      accessorKey: 'phone',
       header: 'Telefone',
-      cell: ({ row }) => row.original.phoneNumber ? formatPhoneNumber(row.original.phoneNumber) : '',
+      cell: ({ row }) => row.original.phone ? formatPhoneNumber(row.original.phone) : '',
     },
     {
       id: 'actions',

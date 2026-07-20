@@ -125,8 +125,7 @@ export function EditProdutoForm({ productId }: EditProdutoFormProps) {
     if (!product) return;
     try {
       updateProduct({
-        id: product.id,
-        sku: product.sku,
+        ...product,
         name: values.name,
         categoryId: values.categoryId,
         supplierId: values.supplierId === 'none' ? undefined : values.supplierId,

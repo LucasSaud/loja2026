@@ -17,7 +17,7 @@ export const createProductSchema = z.object({
   stock: z.number().int().min(0, 'Estoque não pode ser negativo').max(999999, 'Estoque muito alto'),
   minStock: z.number().int().min(0, 'Estoque mínimo não pode ser negativo').max(999999, 'Estoque mínimo muito alto').default(5),
   brand: z.string().min(1, 'Marca obrigatória').max(50, 'Marca muito longa'),
-  gender: z.enum(['Masculino', 'Feminino', 'Unissex'], { errorMap: () => ({ message: 'Gênero deve ser Masculino, Feminino ou Unissex' }) }),
+  gender: z.enum(['Masculino', 'Feminino', 'Unissex'], { message: 'Gênero deve ser Masculino, Feminino ou Unissex' }),
   color: z.string().min(1, 'Cor obrigatória').max(50, 'Cor muito longa'),
   size: z.string().min(1, 'Tamanho obrigatório').max(20, 'Tamanho muito longo'),
   material: z.string().max(100, 'Material muito longo').optional(),
@@ -105,7 +105,7 @@ export const createSaleSchema = z.object({
   customerId: z.string().optional(), // optional for "Consumidor Final"
   employeeId: z.string().min(1, 'ID do funcionário é obrigatório'),
   paymentMethod: z.enum(['Dinheiro', 'Cartão', 'PIX', 'Transferência', 'Fiado'], {
-    errorMap: () => ({ message: 'Método de pagamento inválido' })
+    message: 'Método de pagamento inválido'
   }),
   subtotal: z.number().min(0, 'Subtotal deve ser positivo').optional(),
   discount: z.number().min(0, 'Desconto deve ser positivo').default(0),

@@ -64,11 +64,13 @@ export function AddFuncionarioForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
+      const { phoneNumber, ...employeeValues } = values;
       addEmployee({
-        ...values,
-        phoneNumber: values.phoneNumber?.replace(/\D/g, '') || '',
+        ...employeeValues,
+        phone: phoneNumber?.replace(/\D/g, '') || '',
         address: values.address || '',
         cpf: values.cpf || '',
+        isActive: true,
       });
       toast({
         title: 'Sucesso!',

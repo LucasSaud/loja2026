@@ -115,8 +115,8 @@ export function NFeEmissionDialog({
         serie: '1',
         modalidadeFrete: 9, // Sem frete
         cliente: {
-          nome: customer?.name || 'CONSUMIDOR FINAL',
-          documento: customer?.cpfCnpj || '',
+          nome: customer ? `${customer.firstName} ${customer.lastName}`.trim() : 'CONSUMIDOR FINAL',
+          documento: customer?.cpf || '',
           indicadorIEDestinatario: 9, // Nao contribuinte
         },
         produtos: cartItems.map(item => ({
@@ -158,8 +158,8 @@ export function NFeEmissionDialog({
         total,
         customer: customer ? {
           id: customer.id,
-          name: customer.name,
-          cpfCnpj: customer.cpfCnpj || undefined,
+          name: `${customer.firstName} ${customer.lastName}`.trim(),
+          cpfCnpj: customer.cpf || undefined,
           email: customer.email || undefined,
           phone: customer.phone || undefined,
         } : null,

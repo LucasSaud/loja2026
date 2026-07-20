@@ -83,7 +83,7 @@ export function EditClienteForm({ customerId }: EditClienteFormProps) {
     if (customer) {
       form.reset({
         ...customer,
-        phoneNumber: customer.phoneNumber ? formatPhoneNumber(customer.phoneNumber) : '',
+        phoneNumber: customer.phone ? formatPhoneNumber(customer.phone) : '',
         cpf: customer.cpf ? formatCPF(customer.cpf) : '',
       });
     }
@@ -95,7 +95,7 @@ export function EditClienteForm({ customerId }: EditClienteFormProps) {
       updateCustomer({
         ...customer,
         ...values,
-        phoneNumber: values.phoneNumber?.replace(/\D/g, '') || '',
+        phone: values.phoneNumber?.replace(/\D/g, '') || '',
         address: values.address || '',
         cpf: values.cpf?.replace(/\D/g, '') || '',
       });

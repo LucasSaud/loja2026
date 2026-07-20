@@ -137,7 +137,7 @@ export function SalesReport({
 
     if (dateRange?.from) {
         filtered = filtered.filter(sale => {
-            const saleDate = new Date(sale.date);
+            const saleDate = new Date(sale.createdAt);
             const from = dateRange.from!;
             // Set time to 00:00:00 for the start date
             from.setHours(0, 0, 0, 0);
@@ -156,7 +156,7 @@ export function SalesReport({
     }
     
     // Sort by date (newest first)
-    return filtered.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [sales, selectedEmployeeId, dateRange]);
 
   const groupedSales = React.useMemo(() => {
@@ -447,7 +447,7 @@ export function SalesReport({
                                 })}
                             </ul>
                             </TableCell>
-                            <TableCell className="py-2 px-4">{formatDate(sale.date)}</TableCell>
+                            <TableCell className="py-2 px-4">{formatDate(sale.createdAt)}</TableCell>
                             <TableCell className="py-2 px-4">
                                 <Badge variant="secondary" className="bg-gray-200 text-black">{formatPaymentMethod(sale)}</Badge>
                             </TableCell>
@@ -518,7 +518,7 @@ export function SalesReport({
                                             })}
                                         </ul>
                                         </TableCell>
-                                        <TableCell className="py-2 px-4">{formatDate(sale.date)}</TableCell>
+                                        <TableCell className="py-2 px-4">{formatDate(sale.createdAt)}</TableCell>
                                         <TableCell className="py-2 px-4">
                                             <Badge variant="secondary" className="bg-gray-200 text-black">{formatPaymentMethod(sale)}</Badge>
                                         </TableCell>

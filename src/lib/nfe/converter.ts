@@ -8,11 +8,11 @@ import type {
 import {
   CODIGOS_PAGAMENTO,
 } from './types';
-import type { Product, Customer } from '@/lib/types';
+import type { Product, ProductWithFiscal, Customer } from '@/lib/types';
 
 // Tipo local para CartItem
 interface CartItem {
-  product: Product;
+  product: ProductWithFiscal;
   quantity: number;
   unit: string;
   discount: number;
@@ -176,7 +176,7 @@ export class NFeConverterService {
   /**
    * Obtém NCM do produto (do cadastro ou padrão)
    */
-  private obterNCMPorProduto(product: Product): string {
+  private obterNCMPorProduto(product: ProductWithFiscal): string {
     if (product.ncm) {
       return product.ncm;
     }
@@ -195,7 +195,7 @@ export class NFeConverterService {
   /**
    * Obtém CFOP do produto (do cadastro ou padrão)
    */
-  private obterCFOPPorOperacao(product?: Product): string {
+  private obterCFOPPorOperacao(product?: ProductWithFiscal): string {
     if (product?.cfop) {
       return product.cfop;
     }

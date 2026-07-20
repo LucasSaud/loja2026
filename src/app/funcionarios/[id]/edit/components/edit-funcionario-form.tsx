@@ -74,7 +74,7 @@ export function EditFuncionarioForm({ employeeId }: EditFuncionarioFormProps) {
     if (employee) {
       form.reset({
         ...employee,
-        phoneNumber: employee.phoneNumber ? formatPhoneNumber(employee.phoneNumber) : '',
+        phoneNumber: employee.phone ? formatPhoneNumber(employee.phone) : '',
       });
     }
   }, [employee, form]);
@@ -85,7 +85,7 @@ export function EditFuncionarioForm({ employeeId }: EditFuncionarioFormProps) {
       updateEmployee({
         ...employee,
         ...values,
-        phoneNumber: values.phoneNumber?.replace(/\D/g, '') || '',
+        phone: values.phoneNumber?.replace(/\D/g, '') || '',
         address: values.address || '',
         cpf: values.cpf || '',
       });

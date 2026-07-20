@@ -438,7 +438,7 @@ export default function PdvPage() {
         total={subtotal}
         onConfirm={async (amountPaid) => {
           const defaultCustomer = allCustomersData.find(c => c.email === 'consumidor@final.com') ||
-                                  { id: 'default', firstName: 'Consumidor', lastName: 'Final', email: 'consumidor@final.com', phoneNumber: '', address: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
+                                  { id: 'default', firstName: 'Consumidor', lastName: 'Final', email: 'consumidor@final.com', phone: '', address: '', isActive: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
           await finishSale({
               customer: defaultCustomer,
               installments: 1,
@@ -458,10 +458,10 @@ export default function PdvPage() {
           pixKeyType={config.pixKeyType}
           pixKeyValue={config.pixKeyValue}
           storeName={config.storeName}
-          storeCity={config.address?.split(',')[1]?.trim() || 'Cidade'}
+          storeCity={config.city || config.address?.split(',')[1]?.trim() || 'Cidade'}
           onConfirm={async () => {
             const defaultCustomer = allCustomersData.find(c => c.email === 'consumidor@final.com') ||
-                                    { id: 'default', firstName: 'Consumidor', lastName: 'Final', email: 'consumidor@final.com', phoneNumber: '', address: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
+                                    { id: 'default', firstName: 'Consumidor', lastName: 'Final', email: 'consumidor@final.com', phone: '', address: '', isActive: true, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()};
             await finishSale({
                 customer: defaultCustomer,
                 installments: 1,

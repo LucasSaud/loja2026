@@ -125,6 +125,8 @@ export function AddProdutoForm() {
         size: values.size,
         gender: values.gender as any,
         description: values.description || '',
+        brand: 'N/A',
+        isActive: true,
       });
       toast({ title: "Sucesso!", description: "Novo produto adicionado ao catálogo." });
       router.push('/produtos');

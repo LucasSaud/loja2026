@@ -60,7 +60,7 @@ export function AddFornecedorForm() {
      try {
         addSupplier({
           ...values,
-          phoneNumber: values.phoneNumber?.replace(/\D/g, '') || '',
+          phone: values.phoneNumber?.replace(/\D/g, '') || '',
         });
         toast({
             title: 'Sucesso!',

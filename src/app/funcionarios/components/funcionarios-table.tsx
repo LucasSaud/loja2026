@@ -78,11 +78,11 @@ export function FuncionariosTable({ data }: FuncionariosTableProps) {
       header: 'Email',
     },
     {
-      accessorKey: 'phoneNumber',
+      accessorKey: 'phone',
       header: 'Contato',
       cell: ({ row }) =>
-        row.original.phoneNumber
-          ? formatPhoneNumber(row.original.phoneNumber)
+        row.original.phone
+          ? formatPhoneNumber(row.original.phone)
           : '',
     },
      {

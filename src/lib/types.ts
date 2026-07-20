@@ -108,6 +108,33 @@ export type Customer = {
   updatedAt: string;
 };
 
+export type Employee = {
+  id: string;
+  employeeCode: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  address?: string;
+  cpf?: string;
+  role: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Supplier = {
+  id: string;
+  name: string;
+  cnpj?: string;
+  contactName?: string;
+  email: string;
+  phone?: string;
+  address?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type SaleItem = {
     productId: string;
     quantity: number;
@@ -168,7 +195,8 @@ export type StoreConfig = {
   storeName: string;
   cnpj?: string;
   address?: string;
-  phoneNumber?: string;
+  city?: string;
+  phone?: string;
   pixKeyType?: PixKeyType;
   pixKeyValue?: string;
 };

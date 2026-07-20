@@ -58,11 +58,13 @@ export function AddClienteForm() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
      try {
+        const { phoneNumber, ...customerValues } = values;
         addCustomer({
-          ...values,
-          phoneNumber: values.phoneNumber?.replace(/\D/g, '') || '',
+          ...customerValues,
+          phone: phoneNumber?.replace(/\D/g, '') || '',
           address: values.address || '',
           cpf: values.cpf?.replace(/\D/g, '') || '',
+          isActive: true,
         });
         toast({
             title: 'Sucesso!',
