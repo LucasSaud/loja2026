@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Loja2026 is a Point of Sale (PDV) retail application for clothing stores in Brazil. It's a hybrid web/desktop application built with Next.js 16 + Tauri 2, featuring SQLite database with Drizzle ORM and AI-powered features via Genkit/Google Gemini.
 
-**Key domains**: Products, Customers, Employees, Suppliers, Sales, Inventory, Cash Flow
+**Key domains**: Products, Customers, Employees, Suppliers, Categories, Sales, Inventory, Cash Flow, Fiscal invoices (NF-e), PIX payments
+
+> There is also an `AGENTS.md` with overlapping (and occasionally more detailed) conventions — keep the two consistent when editing either.
 
 ## Development Commands
 
@@ -33,6 +35,10 @@ npm run genkit:dev       # Start Genkit dev server for AI flows
 npm run genkit:watch     # Genkit with file watching
 ```
 
+The dev server binds `0.0.0.0:9002` (accessible on the LAN, not just localhost).
+
+**No test framework is configured** — there is no `npm test`. Validate changes with `npm run typecheck` and `npm run lint`. If adding tests, wire the command into `package.json` and update this file.
+
 ## Architecture
 
 ### Data Flow: Client → API → Service → Repository → SQLite
@@ -54,8 +60,8 @@ SQLite Database (better-sqlite3)
 ### Key Directories
 
 - `src/app/` - Next.js App Router pages and API routes
-- `src/app/api/` - REST API endpoints (products, customers, employees, suppliers, sales, config)
-- `src/app/pdv/` - Main POS interface with cart, payments, customer search
+- `src/app/api/` - REST API endpoints (auth, products, customers, employees, suppliers, categories, sales, config, health, reports)
+- `src/app/pdv/` - Main POS interface with cart, payments, customer search, NF-e emission
 - `src/app/vendas/` - Sales management views
 - `src/components/ui/` - shadcn/ui components (Radix primitives)
 - `src/components/pdv/` - PDV-specific components (cart, product search)
@@ -63,6 +69,9 @@ SQLite Database (better-sqlite3)
 - `src/lib/repositories/` - Data access layer with base repository pattern
 - `src/lib/services/` - Business logic layer
 - `src/lib/schemas/` - Zod validation schemas
+- `src/lib/auth/` - JWT auth middleware (`jsonwebtoken`)
+- `src/lib/nfe/` - Electronic invoice (NF-e) config, service, converter, audit — wraps `nfewizard-io`
+- `src/lib/pix/` - PIX payload/QR-code generation
 - `src/lib/data.tsx` - DataProvider context for client-side state
 - `src/ai/` - Genkit AI flows (product descriptions, price suggestions)
 - `src-tauri/` - Tauri desktop app configuration (Rust)
@@ -134,7 +143,15 @@ Services validate business rules before repository operations:
 
 Desktop app wraps the Next.js frontend. Dev server runs on `localhost:9002`.
 
-Configuration in `src-tauri/tauri.conf.json`. Database location differs between dev (`./loja2026.db`) and production (`$RESOURCE_DIR/loja2026.db`).
+Configuration in `src-tauri/tauri.conf.json`. `src/lib/database/sqlite.ts` resolves the DB path at runtime: it uses `src-tauri/loja2026.db` when present (Tauri dev), otherwise the web dev database at `.database/loja2026.db` (created by `npm run db:init`). Production Tauri builds use the bundled resource DB.
+
+## Authentication
+
+Employee login (`POST /api/auth/login`) issues a JWT signed with `JWT_SECRET` (falls back to an insecure default — set it in production). `src/lib/auth/middleware.ts` exposes `authMiddleware`, which protects `/api/*` except the public routes (`/api/health`, `/api/auth/login`, `/api/auth/logout`), reading the token from the `Authorization: Bearer` header or the `auth-token` cookie. On the client, `DataProvider` tracks the logged-in employee via `sessionStorage`.
+
+## Fiscal Invoices (NF-e)
+
+`src/lib/nfe/` integrates `nfewizard-io` for Brazilian electronic invoices. `index.ts` intentionally re-exports **only types and constants** (safe for Client Components); the services in `config.ts`/`service.ts` pull in `nfewizard-io` and must be imported **only from Server Actions or `'use server'` files** (e.g. `src/app/pdv/actions/nfe-actions.ts`). Emission is driven from the PDV via `nfe-emission-dialog.tsx`; audit/config UIs live under `src/app/configuracoes/components/`.
 
 ## AI Features (Genkit)
 
