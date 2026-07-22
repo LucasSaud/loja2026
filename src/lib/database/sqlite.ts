@@ -14,12 +14,7 @@ function ensureDatabase() {
     return db;
   }
 
-  // Check for Tauri database first, then fall back to development database
-  const tauriDbPath = path.join(process.cwd(), 'src-tauri', 'loja2026.db');
-  const devDbPath = path.join(process.cwd(), '.database', 'loja2026.db');
-
-  // Use Tauri database if it exists (when running in Tauri dev mode)
-  const dbPath = require('fs').existsSync(tauriDbPath) ? tauriDbPath : devDbPath;
+  const dbPath = path.join(process.cwd(), '.database', 'loja2026.db');
 
   // Create SQLite connection
   sqlite = new Database(dbPath);
