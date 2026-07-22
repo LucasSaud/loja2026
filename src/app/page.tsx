@@ -105,7 +105,7 @@ export default function Home() {
     <div className="flex flex-col gap-8">
       <PageHeader title="Painel" />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-        <Card className="bg-emerald-500 text-white">
+        <Card className="bg-blue-500 text-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Receita Total</CardTitle>
             <DollarSign className="h-4 w-4 text-white" />
@@ -114,10 +114,10 @@ export default function Home() {
             <div className="text-2xl font-bold">
               {mounted ? totalRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00'}
             </div>
-            <p className="text-xs text-emerald-100">+20.1% em relação ao mês passado</p>
+            <p className="text-xs text-blue-100">+20.1% em relação ao mês passado</p>
           </CardContent>
         </Card>
-        <Card className="bg-amber-500 text-white">
+        <Card className="bg-sky-500 text-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Valores Pendentes</CardTitle>
             <Hourglass className="h-4 w-4 text-white" />
@@ -126,10 +126,10 @@ export default function Home() {
             <div className="text-2xl font-bold">
               {mounted ? pendingAmount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00'}
             </div>
-            <p className="text-xs text-amber-100">{pendingCount} vendas pendentes</p>
+            <p className="text-xs text-sky-100">{pendingCount} vendas pendentes</p>
           </CardContent>
         </Card>
-        <Card className="bg-blue-500 text-white">
+        <Card className="bg-indigo-500 text-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Clientes Ativos</CardTitle>
             <Users className="h-4 w-4 text-white" />
@@ -138,27 +138,27 @@ export default function Home() {
             <div className="text-2xl font-bold">
               {mounted ? recentSalesTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'R$ 0,00'}
             </div>
-            <p className="text-xs text-blue-100">{recentCount} vendas recentes</p>
+            <p className="text-xs text-indigo-100">{recentCount} vendas recentes</p>
           </CardContent>
         </Card>
-        <Card className="bg-purple-500 text-white">
+        <Card className="bg-blue-600 text-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Vendas Hoje</CardTitle>
             <ShoppingCart className="h-4 w-4 text-white" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">+{todaySalesCount}</div>
-            <p className="text-xs text-purple-100">+19% em relação a ontem</p>
+            <p className="text-xs text-blue-100">+19% em relação a ontem</p>
           </CardContent>
         </Card>
-        <Card className="bg-orange-500 text-white">
+        <Card className="bg-cyan-500 text-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Itens em Estoque</CardTitle>
             <Package className="h-4 w-4 text-white" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalProducts}</div>
-            <p className="text-xs text-orange-100">2 abaixo do mínimo</p>
+            <p className="text-xs text-cyan-100">2 abaixo do mínimo</p>
           </CardContent>
         </Card>
       </div>
