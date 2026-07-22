@@ -82,34 +82,34 @@ export default function ProdutosPage() {
                       <p className="text-xs text-blue-100">Tipos de produtos únicos</p>
                   </CardContent>
               </Card>
-              <Card className="bg-purple-500 text-white">
+              <Card className="bg-blue-600 text-white">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                       <CardTitle className="text-sm font-medium">Itens Totais em Estoque</CardTitle>
                       <Package className="h-4 w-4 text-white" />
                   </CardHeader>
                   <CardContent>
                       <div className="text-2xl font-bold">{inventorySummary.totalItemsInStock}</div>
-                       <p className="text-xs text-purple-100">Unidades totais</p>
+                       <p className="text-xs text-blue-100">Unidades totais</p>
                   </CardContent>
               </Card>
-               <Card className="bg-amber-500 text-white">
+               <Card className="bg-sky-500 text-white">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                       <CardTitle className="text-sm font-medium">Valor do Estoque (Custo)</CardTitle>
                       <DollarSign className="h-4 w-4 text-white" />
                   </CardHeader>
                   <CardContent>
                       <div className="text-2xl font-bold">{formatCurrency(inventorySummary.inventoryValueCost)}</div>
-                       <p className="text-xs text-amber-100">Custo total dos produtos</p>
+                       <p className="text-xs text-sky-100">Custo total dos produtos</p>
                   </CardContent>
               </Card>
-              <Card className="bg-emerald-500 text-white">
+              <Card className="bg-blue-500 text-white">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                       <CardTitle className="text-sm font-medium">Potencial de Venda</CardTitle>
                       <TrendingUp className="h-4 w-4 text-white" />
                   </CardHeader>
                   <CardContent>
                       <div className="text-2xl font-bold">{formatCurrency(inventorySummary.inventoryValueSale)}</div>
-                       <p className="text-xs text-emerald-100">Receita se tudo for vendido</p>
+                       <p className="text-xs text-blue-100">Receita se tudo for vendido</p>
                   </CardContent>
               </Card>
               <Card className="bg-red-500 text-white">
