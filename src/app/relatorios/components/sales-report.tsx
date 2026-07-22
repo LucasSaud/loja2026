@@ -317,34 +317,34 @@ export function SalesReport({
             <p className="text-xs text-blue-100">Soma de todas as vendas no período</p>
           </CardContent>
         </Card>
-        <Card className="bg-emerald-500 text-white">
+        <Card className="bg-blue-500 text-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Receita Paga (Período)</CardTitle>
             <DollarSign className="h-4 w-4 text-white" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(totalRevenuePaid)}</div>
-            <p className="text-xs text-emerald-100">Total recebido no período</p>
+            <p className="text-xs text-blue-100">Total recebido no período</p>
           </CardContent>
         </Card>
-        <Card className="bg-amber-500 text-white">
+        <Card className="bg-sky-500 text-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Receita Pendente (Período)</CardTitle>
             <Hourglass className="h-4 w-4 text-white" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatCurrency(totalRevenuePending)}</div>
-            <p className="text-xs text-amber-100">Valores a receber no período</p>
+            <p className="text-xs text-sky-100">Valores a receber no período</p>
           </CardContent>
         </Card>
-        <Card className="bg-purple-500 text-white">
+        <Card className="bg-blue-600 text-white">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total de Vendas (Período)</CardTitle>
             <ShoppingCart className="h-4 w-4 text-white" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalSalesCount}</div>
-            <p className="text-xs text-purple-100">Número de transações no período</p>
+            <p className="text-xs text-blue-100">Número de transações no período</p>
           </CardContent>
         </Card>
       </div>
