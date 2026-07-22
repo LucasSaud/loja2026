@@ -46,6 +46,7 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
   const LayoutComponent = isPdvPage ? PDVLayout : MainLayout;
 
   return (
+    <>
       <ErrorBoundary
         onError={(error, errorInfo) => {
           console.error('Application Error:', error, errorInfo);
@@ -58,5 +59,6 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
         </DataProvider>
       </ErrorBoundary>
       <Toaster />
+    </>
   );
 }
