@@ -69,13 +69,13 @@
     --radius: 0.5rem;
 
     /* Sidebar */
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 0 0% 100%;
-    --sidebar-primary-foreground: 222 47% 11%;
-    --sidebar-accent: 222 47% 15%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 222 47% 15%;
+    --sidebar-background: 214 95% 97%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 222 47% 11%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 213 94% 92%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 213 94% 92%;
     --sidebar-ring: 217 91% 60%;
 
     /* Charts */

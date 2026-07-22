@@ -31,6 +31,7 @@ import { usePathname } from 'next/navigation';
 const ITEM_HEIGHT = 'var(--pdv-item-h)'; // hit-area + respiro
 const TILE_SIZE = 'var(--pdv-tile)';     // tile 48x48 em telas normais
 const ICON_SIZE = 'var(--pdv-icon)';     // desenho do ícone dentro do tile
+const LOGO_SIZE = '56px';               // logo maior que os tiles de menu
 
 type MenuItem = {
   href: string;
@@ -66,18 +67,19 @@ export function AppSidebar() {
     <>
       {/* Sidebar tem 60px — evitar p-2 aqui (48 + 16 = 64). */}
       <SidebarHeader className="p-0">
-        <div className="flex items-center justify-center p-1.5">
+        <div className="flex flex-col items-center gap-2 pt-2 pb-1">
           <div
-            className="flex items-center justify-center rounded-xl shadow-sm"
+            className="flex items-center justify-center rounded-2xl shadow-md"
             style={{
-              width: TILE_SIZE,
-              height: TILE_SIZE,
+              width: LOGO_SIZE,
+              height: LOGO_SIZE,
               backgroundImage: radialGradient('#0EA5E9', '#1D4ED8'),
             }}
             aria-label="Logo"
           >
-            <Shirt className="text-white" style={{ width: ICON_SIZE, height: ICON_SIZE }} />
+            <Shirt className="text-white" style={{ width: '32px', height: '32px' }} />
           </div>
+          <div className="w-8 h-px bg-blue-200" />
         </div>
       </SidebarHeader>
 
@@ -105,8 +107,8 @@ export function AppSidebar() {
                         'flex items-center justify-center rounded-xl shadow-sm',
                         'transition-all duration-150',
                         'hover:brightness-110 hover:scale-[1.02]',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30',
-                        isActive ? 'ring-2 ring-white/25' : '',
+                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300',
+                        isActive ? 'ring-2 ring-blue-300' : '',
                       ].join(' ')}
                       style={{
                         width: TILE_SIZE,
