@@ -40,16 +40,16 @@ type MenuItem = {
 };
 
 const menuItems: MenuItem[] = [
-  { href: '/', label: 'Início', icon: Home, grad: ['#2563EB', '#1E40AF'] },
-  { href: '/pdv', label: 'PDV', icon: Store, grad: ['#7C3AED', '#4C1D95'] },
-  { href: '/vendas', label: 'Vendas', icon: Receipt, grad: ['#DB2777', '#831843'] },
-  { href: '/produtos', label: 'Produtos', icon: Shirt, grad: ['#F59E0B', '#92400E'] },
-  { href: '/categorias', label: 'Categorias', icon: Tags, grad: ['#EA580C', '#7C2D12'] },
-  { href: '/clientes', label: 'Clientes', icon: Users, grad: ['#10B981', '#064E3B'] },
-  { href: '/funcionarios', label: 'Funcionários', icon: BookUser, grad: ['#06B6D4', '#155E75'] },
-  { href: '/fornecedores', label: 'Fornecedores', icon: Truck, grad: ['#EF4444', '#7F1D1D'] },
-  { href: '/relatorios', label: 'Relatórios', icon: BarChart2, grad: ['#8B5CF6', '#312E81'] },
-  { href: '/configuracoes', label: 'Configurações', icon: Settings, grad: ['#64748B', '#0F172A'] },
+  { href: '/', label: 'Início', icon: Home, grad: ['#3B82F6', '#1D4ED8'] },
+  { href: '/pdv', label: 'PDV', icon: Store, grad: ['#6366F1', '#4338CA'] },
+  { href: '/vendas', label: 'Vendas', icon: Receipt, grad: ['#0EA5E9', '#0369A1'] },
+  { href: '/produtos', label: 'Produtos', icon: Shirt, grad: ['#38BDF8', '#0284C7'] },
+  { href: '/categorias', label: 'Categorias', icon: Tags, grad: ['#60A5FA', '#2563EB'] },
+  { href: '/clientes', label: 'Clientes', icon: Users, grad: ['#818CF8', '#4F46E5'] },
+  { href: '/funcionarios', label: 'Funcionários', icon: BookUser, grad: ['#7DD3FC', '#0284C7'] },
+  { href: '/fornecedores', label: 'Fornecedores', icon: Truck, grad: ['#93C5FD', '#2563EB'] },
+  { href: '/relatorios', label: 'Relatórios', icon: BarChart2, grad: ['#A5B4FC', '#4F46E5'] },
+  { href: '/configuracoes', label: 'Configurações', icon: Settings, grad: ['#CBD5E1', '#475569'] },
 ];
 
 function radialGradient(a: string, b: string) {
