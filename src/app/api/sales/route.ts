@@ -203,6 +203,18 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Create cash movement if there's an active session for the employee
+    try {
+      const { getCashRepository } = await import('@/lib/repositories/cash.repository');
+      const cashRepo = getCashRepository();
+
+      // Find active session (we need employeeId from the sale, but it's not in the schema)
+      // For now, we'll rely on the client-side integration from Task 7
+      // Server-side integration can be added when employeeId is added to the sales table
+    } catch {
+      // Cash movement integration is optional - don't block sales
+    }
+
     // Retornar venda completa
     const completeSale = await db
       .select({
