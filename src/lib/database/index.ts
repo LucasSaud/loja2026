@@ -13,6 +13,8 @@ export { CustomersRepository, customersRepository } from '../repositories/custom
 export type { Customer, CustomerSearchFilters } from '../repositories/customers.repository';
 export { SalesRepository, salesRepository } from '../repositories/sales.repository';
 export type { Sale, SaleItem, SaleWithItems, SaleSearchFilters } from '../repositories/sales.repository';
+export { CashRepository, getCashRepository } from '../repositories/cash.repository';
+export type { CashSessionEntity, CashMovementEntity, CashSessionWithMovements } from '../repositories/cash.repository';
 
 // Adapter exports
 export { SQLiteAdapter, sqliteAdapter } from '../adapters/sqlite.adapter';
