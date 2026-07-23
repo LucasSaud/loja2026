@@ -8,6 +8,7 @@
 const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
+const bcrypt = require('bcryptjs');
 
 // Database configuration
 const DB_DIR = './.database';
@@ -103,6 +104,7 @@ const demoData = {
       email: 'carlos.p@email.com',
       address: 'Rua das Flores, 123, Belo Horizonte - MG',
       cpf: '11122233344',
+      pin: '1234',
       role: 'Vendedor'
     },
     {
@@ -114,6 +116,7 @@ const demoData = {
       email: 'ana.o@email.com',
       address: 'Avenida do Sol, 456, Curitiba - PR',
       cpf: '55566677788',
+      pin: '5678',
       role: 'Gerente'
     }
   ],
@@ -378,6 +381,38 @@ CREATE TABLE IF NOT EXISTS cash_flow (
   created_at INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS cash_sessions (
+  id TEXT PRIMARY KEY,
+  employee_id TEXT NOT NULL REFERENCES employees(id),
+  status TEXT NOT NULL DEFAULT 'Aberto',
+  opening_balance REAL NOT NULL,
+  closing_balance REAL,
+  expected_balance REAL DEFAULT 0,
+  difference REAL,
+  cash_in_hand REAL,
+  total_sales REAL DEFAULT 0,
+  total_cash_sales REAL DEFAULT 0,
+  total_pix_sales REAL DEFAULT 0,
+  total_card_sales REAL DEFAULT 0,
+  total_withdrawals REAL DEFAULT 0,
+  total_supplies REAL DEFAULT 0,
+  total_cancellations REAL DEFAULT 0,
+  notes TEXT,
+  opened_at INTEGER NOT NULL,
+  closed_at INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS cash_movements (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL REFERENCES cash_sessions(id),
+  type TEXT NOT NULL,
+  payment_method TEXT,
+  amount REAL NOT NULL,
+  reference_id TEXT,
+  description TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
 -- Create indexes for performance
 CREATE INDEX IF NOT EXISTS idx_categories_name ON categories(name);
 CREATE INDEX IF NOT EXISTS idx_suppliers_name ON suppliers(name);
@@ -407,6 +442,12 @@ CREATE INDEX IF NOT EXISTS idx_inventory_movements_date ON inventory_movements(c
 CREATE INDEX IF NOT EXISTS idx_cash_flow_type ON cash_flow(type);
 CREATE INDEX IF NOT EXISTS idx_cash_flow_category ON cash_flow(category);
 CREATE INDEX IF NOT EXISTS idx_cash_flow_date ON cash_flow(created_at);
+CREATE INDEX IF NOT EXISTS idx_cash_sessions_employee ON cash_sessions(employee_id);
+CREATE INDEX IF NOT EXISTS idx_cash_sessions_status ON cash_sessions(status);
+CREATE INDEX IF NOT EXISTS idx_cash_sessions_opened_at ON cash_sessions(opened_at);
+CREATE INDEX IF NOT EXISTS idx_cash_movements_session ON cash_movements(session_id);
+CREATE INDEX IF NOT EXISTS idx_cash_movements_type ON cash_movements(type);
+CREATE INDEX IF NOT EXISTS idx_cash_movements_date ON cash_movements(created_at);
 `;
 
 // Helper function to get current timestamp
@@ -471,6 +512,14 @@ function initializeDatabase() {
       console.log('✅ Coluna city adicionada');
     }
 
+    // Add pin column to employees
+    const employeesTableInfo = db.prepare('PRAGMA table_info(employees)').all();
+    const hasPin = employeesTableInfo.some(col => col.name === 'pin');
+    if (!hasPin) {
+      db.exec('ALTER TABLE employees ADD COLUMN pin TEXT');
+      console.log('✅ Coluna pin adicionada');
+    }
+
     console.log('✅ Schema criado/atualizado com sucesso');
 
     // Prepare insert statements
@@ -495,8 +544,8 @@ function initializeDatabase() {
     `);
 
     const insertEmployee = db.prepare(`
-      INSERT OR IGNORE INTO employees (id, employee_code, first_name, last_name, email, phone, address, cpf, role, is_active, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+      INSERT OR IGNORE INTO employees (id, employee_code, first_name, last_name, email, phone, address, cpf, pin, role, is_active, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
     `);
 
     const insertProduct = db.prepare(`
@@ -557,7 +606,9 @@ function initializeDatabase() {
 
     // Employees
     console.log('  • Inserindo funcionários...');
+    const salt = bcrypt.genSaltSync(10);
     demoData.employees.forEach(employee => {
+      const hashedPin = bcrypt.hashSync(employee.pin, salt);
       insertEmployee.run(
         employee.id,
         employee.employeeCode,
@@ -567,6 +618,7 @@ function initializeDatabase() {
         employee.phone,
         employee.address,
         employee.cpf,
+        hashedPin,
         employee.role,
         now,
         now

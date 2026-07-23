@@ -73,6 +73,7 @@ export const employees = sqliteTable('employees', {
   phone: text('phone'),
   address: text('address'),
   cpf: text('cpf').unique(),
+  pin: text('pin'),
   role: text('role').notNull(),
   isActive: integer('is_active', { mode: 'boolean' }).default(true),
   createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
@@ -180,6 +181,48 @@ export const cashFlow = sqliteTable('cash_flow', {
   typeIdx: index('idx_cash_flow_type').on(table.type),
   categoryIdx: index('idx_cash_flow_category').on(table.category),
   dateIdx: index('idx_cash_flow_date').on(table.createdAt),
+}));
+
+// Cash sessions table (abertura/fechamento de caixa)
+export const cashSessions = sqliteTable('cash_sessions', {
+  id: text('id').primaryKey(),
+  employeeId: text('employee_id').references(() => employees.id).notNull(),
+  status: text('status').notNull().$type<'Aberto' | 'Fechado'>().default('Aberto'),
+  openingBalance: real('opening_balance').notNull(),
+  closingBalance: real('closing_balance'),
+  expectedBalance: real('expected_balance').default(0),
+  difference: real('difference'),
+  cashInHand: real('cash_in_hand'),
+  totalSales: real('total_sales').default(0),
+  totalCashSales: real('total_cash_sales').default(0),
+  totalPixSales: real('total_pix_sales').default(0),
+  totalCardSales: real('total_card_sales').default(0),
+  totalWithdrawals: real('total_withdrawals').default(0),
+  totalSupplies: real('total_supplies').default(0),
+  totalCancellations: real('total_cancellations').default(0),
+  notes: text('notes'),
+  openedAt: integer('opened_at', { mode: 'timestamp' }).notNull(),
+  closedAt: integer('closed_at', { mode: 'timestamp' }),
+}, (table) => ({
+  employeeIdx: index('idx_cash_sessions_employee').on(table.employeeId),
+  statusIdx: index('idx_cash_sessions_status').on(table.status),
+  openedAtIdx: index('idx_cash_sessions_opened_at').on(table.openedAt),
+}));
+
+// Cash movements table (movimentações dentro da sessão)
+export const cashMovements = sqliteTable('cash_movements', {
+  id: text('id').primaryKey(),
+  sessionId: text('session_id').references(() => cashSessions.id).notNull(),
+  type: text('type').notNull().$type<'Venda' | 'Sangria' | 'Suprimento' | 'Cancelamento'>(),
+  paymentMethod: text('payment_method').$type<'Dinheiro' | 'PIX' | 'Cartão' | 'Fiado'>(),
+  amount: real('amount').notNull(),
+  referenceId: text('reference_id'),
+  description: text('description').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+}, (table) => ({
+  sessionIdx: index('idx_cash_movements_session').on(table.sessionId),
+  typeIdx: index('idx_cash_movements_type').on(table.type),
+  dateIdx: index('idx_cash_movements_date').on(table.createdAt),
 }));
 
 // Database configuration
