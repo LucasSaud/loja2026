@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { Product, Customer, Employee, Sale } from '@/lib/types';
+import type { Product, Customer, Employee, Sale, CashSession } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { CustomerSearchDialog } from './components/customer-search-dialog';
@@ -21,7 +21,11 @@ import {
   FinalizeSaleDialog,
   type FinalizeSaleDetails,
 } from './components/finalize-sale-dialog';
-import { EmployeeLoginDialog } from './components/employee-login-dialog';
+import { PinLoginDialog } from './components/pin-login-dialog';
+import { CashOpeningDialog } from './components/cash-opening-dialog';
+import { CashClosingDialog } from './components/cash-closing-dialog';
+import { CashMovementDialog } from './components/cash-movement-dialog';
+import { CashSessionBar } from './components/cash-session-bar';
 import { useData } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CashPaymentDialog } from './components/cash-payment-dialog';
@@ -80,6 +84,11 @@ export default function PdvPage() {
   const [isNFeDialogOpen, setIsNFeDialogOpen] = useState(false);
   const [lastNFeResult, setLastNFeResult] = useState<any>(null);
   const [lastSaleDetails, setLastSaleDetails] = useState<FinalizeSaleDetails | null>(null);
+  const [activeSession, setActiveSession] = useState<CashSession | null>(null);
+  const [isOpeningDialogOpen, setIsOpeningDialogOpen] = useState(false);
+  const [isClosingDialogOpen, setIsClosingDialogOpen] = useState(false);
+  const [isMovementDialogOpen, setIsMovementDialogOpen] = useState(false);
+  const [movementType, setMovementType] = useState<'Sangria' | 'Suprimento'>('Sangria');
 
   const filteredProducts = useMemo(() => {
     if (searchTerm && allProductsData) {
@@ -181,6 +190,10 @@ export default function PdvPage() {
   };
 
   const handleOpenFinalizeDialog = (type: 'prazo' | 'parcelado') => {
+    if (!activeSession) {
+      toast({ variant: 'destructive', title: 'Caixa Fechado', description: 'Abra o caixa antes de realizar vendas.' });
+      return;
+    }
     if (cartItems.length === 0) {
       toast({
         variant: 'destructive',
@@ -194,6 +207,10 @@ export default function PdvPage() {
   };
   
   const handleSimplePayment = (paymentMethod: 'PIX' | 'Dinheiro') => {
+      if (!activeSession) {
+          toast({ variant: 'destructive', title: 'Caixa Fechado', description: 'Abra o caixa antes de realizar vendas.' });
+          return;
+      }
       if (cartItems.length === 0) {
           toast({ variant: 'destructive', title: 'Carrinho Vazio', description: 'Adicione itens antes de finalizar a venda.' });
           return;
@@ -291,6 +308,15 @@ export default function PdvPage() {
       return;
     }
 
+    if (!activeSession) {
+      toast({
+        variant: 'destructive',
+        title: 'Caixa Fechado',
+        description: 'Abra o caixa antes de realizar vendas.',
+      });
+      return;
+    }
+
     setLastSaleItems([...cartItems]);
 
     const saleStatus: Sale['status'] = details.paymentMethod === 'Prazo' || details.paymentMethod === 'Parcelado' ? 'Pendente' : 'Pago';
@@ -317,6 +343,28 @@ export default function PdvPage() {
 
     try {
       await addSale(saleData);
+
+      if (activeSession && (details.paymentMethod === 'Dinheiro' || details.paymentMethod === 'PIX' || details.paymentMethod === 'Cartão')) {
+        try {
+          await fetch('/api/cash/movements', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sessionId: activeSession.id,
+              type: 'Venda',
+              paymentMethod: details.paymentMethod,
+              amount: subtotal,
+              referenceId: saleData.customerId,
+              description: `Venda ${details.paymentMethod} - ${totalItems} itens`,
+            }),
+          });
+          const sessionResponse = await fetch(`/api/cash/sessions/${activeSession.id}`);
+          const sessionData = await sessionResponse.json();
+          if (sessionData.success) setActiveSession(sessionData.data.session);
+        } catch {
+          console.error('Erro ao registrar movimentação de caixa');
+        }
+      }
 
       let description = `Total de ${formatCurrency(
           subtotal
@@ -374,14 +422,96 @@ export default function PdvPage() {
     });
   };
 
-  const handleLogin = (employee: Employee) => {
+  const handleLogin = async (employee: Employee) => {
     setAuthenticatedEmployee(employee);
     sessionStorage.setItem('authenticatedEmployee', JSON.stringify(employee));
-    setLastAction(`Operador: ${employee.firstName}. Caixa livre.`);
-    toast({
-      title: `Bem-vindo, ${employee.firstName}!`,
-      description: 'Login efetuado com sucesso.',
-    });
+
+    try {
+      const response = await fetch(`/api/cash/sessions?limit=50`);
+      const data = await response.json();
+      const existingSession = data.data?.find(
+        (s: any) => s.employeeId === employee.id && s.status === 'Aberto'
+      );
+      if (existingSession) {
+        setActiveSession(existingSession);
+        setLastAction(`Operador: ${employee.firstName}. Caixa aberto desde ${new Date(existingSession.openedAt).toLocaleTimeString('pt-BR')}.`);
+      } else {
+        setIsOpeningDialogOpen(true);
+        setLastAction(`Operador: ${employee.firstName}. Abrindo caixa...`);
+      }
+    } catch {
+      setIsOpeningDialogOpen(true);
+      setLastAction(`Operador: ${employee.firstName}. Abrindo caixa...`);
+    }
+  };
+
+  const handleOpenSession = async (openingBalance: number) => {
+    try {
+      const response = await fetch('/api/cash/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ employeeId: authenticatedEmployee!.id, openingBalance }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+
+      setActiveSession(data.data);
+      setIsOpeningDialogOpen(false);
+      setLastAction(`Caixa aberto com ${formatCurrency(openingBalance)}.`);
+      toast({ title: 'Caixa Aberto', description: `Saldo inicial: ${formatCurrency(openingBalance)}` });
+    } catch (error) {
+      toast({ variant: 'destructive', title: 'Erro', description: 'Não foi possível abrir o caixa.' });
+    }
+  };
+
+  const handleCloseSession = async (cashInHand: number, notes?: string) => {
+    if (!activeSession) return;
+    try {
+      const response = await fetch(`/api/cash/sessions/${activeSession.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'close', cashInHand, notes }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+
+      setIsClosingDialogOpen(false);
+      setActiveSession(null);
+      setLastAction('Caixa fechado.');
+      toast({ title: 'Caixa Fechado', description: `Diferença: ${formatCurrency(data.data.summary.difference || 0)}` });
+    } catch (error) {
+      toast({ variant: 'destructive', title: 'Erro', description: 'Não foi possível fechar o caixa.' });
+    }
+  };
+
+  const handleAddMovement = async (amount: number, description: string) => {
+    if (!activeSession) return;
+    try {
+      const response = await fetch('/api/cash/movements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: activeSession.id,
+          type: amount < 0 ? 'Sangria' : 'Suprimento',
+          amount: Math.abs(amount),
+          description,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+
+      const sessionResponse = await fetch(`/api/cash/sessions/${activeSession.id}`);
+      const sessionData = await sessionResponse.json();
+      if (sessionData.success) {
+        setActiveSession(sessionData.data.session);
+      }
+
+      setIsMovementDialogOpen(false);
+      setLastAction(amount < 0 ? 'Sangria registrada.' : 'Suprimento registrado.');
+      toast({ title: amount < 0 ? 'Sangria' : 'Suprimento', description: `${formatCurrency(Math.abs(amount))} - ${description}` });
+    } catch (error) {
+      toast({ variant: 'destructive', title: 'Erro', description: 'Não foi possível registrar a movimentação.' });
+    }
   };
 
   if (isDataLoading) {
@@ -397,7 +527,7 @@ export default function PdvPage() {
 
   if (!authenticatedEmployee) {
     return (
-      <EmployeeLoginDialog
+      <PinLoginDialog
         isOpen={true}
         employees={allEmployeesData || []}
         onLogin={handleLogin}
@@ -471,6 +601,21 @@ export default function PdvPage() {
           }}
         />
       <div className="flex h-screen w-full flex-col bg-slate-100 p-2 font-mono text-sm">
+        {activeSession && (
+          <CashSessionBar
+            session={activeSession}
+            employeeName={`${authenticatedEmployee.firstName} ${authenticatedEmployee.lastName}`}
+            onSangria={() => { setMovementType('Sangria'); setIsMovementDialogOpen(true); }}
+            onSuprimento={() => { setMovementType('Suprimento'); setIsMovementDialogOpen(true); }}
+            onClose={() => {
+              if (cartItems.length > 0) {
+                toast({ variant: 'destructive', title: 'Carrinho não vazio', description: 'Finalize ou cancele a venda atual antes de fechar o caixa.' });
+                return;
+              }
+              setIsClosingDialogOpen(true);
+            }}
+          />
+        )}
         {/* Top Bar */}
         <div className="relative flex items-center justify-between gap-4 rounded-t-lg bg-blue-800 p-2 text-white">
           <div className="flex flex-1 items-center gap-2">
@@ -846,11 +991,8 @@ export default function PdvPage() {
         onSaleComplete={async (nfeResult) => {
           setLastNFeResult(nfeResult);
           
-          // Atualizar a venda com os dados da NF-e
           if (nfeResult.success && lastSaleDetails) {
             try {
-              // Aqui você precisaria implementar uma função para atualizar a venda
-              // Por enquanto, vamos apenas mostrar o sucesso
               toast({
                 title: 'NF-e Emitida com Sucesso!',
                 description: `Chave: ${nfeResult.chave?.slice(0, 20)}...`,
@@ -865,6 +1007,26 @@ export default function PdvPage() {
             });
           }
         }}
+      />
+      <CashOpeningDialog
+        isOpen={isOpeningDialogOpen}
+        employee={authenticatedEmployee}
+        onConfirm={handleOpenSession}
+        onCancel={handleLogout}
+      />
+      {activeSession && (
+        <CashClosingDialog
+          isOpen={isClosingDialogOpen}
+          session={activeSession}
+          onConfirm={handleCloseSession}
+          onCancel={() => setIsClosingDialogOpen(false)}
+        />
+      )}
+      <CashMovementDialog
+        isOpen={isMovementDialogOpen}
+        type={movementType}
+        onConfirm={handleAddMovement}
+        onCancel={() => setIsMovementDialogOpen(false)}
       />
     </>
   );
