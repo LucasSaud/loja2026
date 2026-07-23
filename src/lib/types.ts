@@ -200,3 +200,37 @@ export type StoreConfig = {
   pixKeyType?: PixKeyType;
   pixKeyValue?: string;
 };
+
+// Cash Session - Sessão de caixa
+export type CashSession = {
+  id: string;
+  employeeId: string;
+  status: 'Aberto' | 'Fechado';
+  openingBalance: number;
+  closingBalance?: number;
+  expectedBalance: number;
+  difference?: number;
+  cashInHand?: number;
+  totalSales: number;
+  totalCashSales: number;
+  totalPixSales: number;
+  totalCardSales: number;
+  totalWithdrawals: number;
+  totalSupplies: number;
+  totalCancellations: number;
+  notes?: string;
+  openedAt: Date;
+  closedAt?: Date;
+};
+
+// Cash Movement - Movimentação de caixa
+export type CashMovement = {
+  id: string;
+  sessionId: string;
+  type: 'Venda' | 'Sangria' | 'Suprimento' | 'Cancelamento';
+  paymentMethod?: 'Dinheiro' | 'PIX' | 'Cartão' | 'Fiado';
+  amount: number;
+  referenceId?: string;
+  description: string;
+  createdAt: Date;
+};
