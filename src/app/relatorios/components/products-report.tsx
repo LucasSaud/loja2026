@@ -445,7 +445,7 @@ export function ProductsReport() {
       </Card>
 
       {/* Products Table */}
-      <Card>
+      <Card className="bg-yellow-100 font-mono text-black border-yellow-200 shadow-lg">
         <CardHeader>
           <CardTitle>Lista de Produtos</CardTitle>
           <CardDescription>
@@ -455,20 +455,20 @@ export function ProductsReport() {
         <CardContent>
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>SKU</TableHead>
-                <TableHead>Nome</TableHead>
-                <TableHead>Categoria</TableHead>
-                <TableHead className="text-right">Estoque</TableHead>
-                <TableHead className="text-right">Estoque Mín</TableHead>
-                <TableHead className="text-right">Preço</TableHead>
-                <TableHead className="text-right">Valor Total</TableHead>
-                <TableHead>Status</TableHead>
+              <TableRow className="border-b-gray-400 border-dashed hover:bg-yellow-100/50">
+                <TableHead className="text-black">SKU</TableHead>
+                <TableHead className="text-black">Nome</TableHead>
+                <TableHead className="text-black">Categoria</TableHead>
+                <TableHead className="text-right text-black">Estoque</TableHead>
+                <TableHead className="text-right text-black">Estoque Mín</TableHead>
+                <TableHead className="text-right text-black">Preço</TableHead>
+                <TableHead className="text-right text-black">Valor Total</TableHead>
+                <TableHead className="text-black">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredProducts.map((product: Product) => (
-                <TableRow key={product.id}>
+                <TableRow key={product.id} className="text-xs border-b border-dashed border-gray-400/50 hover:bg-yellow-100/50">
                   <TableCell className="font-medium">{product.sku}</TableCell>
                   <TableCell>{product.name}</TableCell>
                   <TableCell>

@@ -113,7 +113,7 @@ export function CategoriesTable({ categories, onCategoryUpdated }: CategoriesTab
 
   return (
     <>
-      <Card>
+      <Card className="bg-yellow-100 font-mono text-black border-yellow-200 shadow-lg">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Categorias</CardTitle>
           <Button onClick={openCreateDialog} size="sm">
@@ -124,16 +124,16 @@ export function CategoriesTable({ categories, onCategoryUpdated }: CategoriesTab
         <CardContent>
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>Cor</TableHead>
-                <TableHead className="text-right">Ações</TableHead>
+              <TableRow className="border-b-gray-400 border-dashed hover:bg-yellow-100/50">
+                <TableHead className="text-black">Nome</TableHead>
+                <TableHead className="text-black">Cor</TableHead>
+                <TableHead className="text-right text-black">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {categories.length > 0 ? (
                 categories.map((category) => (
-                  <TableRow key={category.id}>
+                  <TableRow key={category.id} className="text-xs border-b border-dashed border-gray-400/50 hover:bg-yellow-100/50">
                     <TableCell className="font-medium">{category.name}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">

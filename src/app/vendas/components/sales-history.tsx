@@ -147,7 +147,7 @@ export function SalesHistory({
 
   return (
     <div className="flex flex-col gap-8">
-      <Card>
+      <Card className="bg-yellow-100 font-mono text-black border-yellow-200 shadow-lg">
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -163,7 +163,7 @@ export function SalesHistory({
                         value={selectedStatus}
                         onValueChange={setSelectedStatus}
                     >
-                        <SelectTrigger className="bg-background">
+                        <SelectTrigger className="bg-white text-black">
                         <SelectValue placeholder="Filtrar por status" />
                         </SelectTrigger>
                         <SelectContent>
@@ -180,14 +180,14 @@ export function SalesHistory({
         <CardContent>
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead className="w-12"></TableHead>
-                <TableHead>Data</TableHead>
-                <TableHead>Cliente</TableHead>
-                <TableHead>Vendedor</TableHead>
-                <TableHead>Pagamento</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Total</TableHead>
+              <TableRow className="border-b-gray-400 border-dashed hover:bg-yellow-100/50">
+                <TableHead className="w-12 text-black"></TableHead>
+                <TableHead className="text-black">Data</TableHead>
+                <TableHead className="text-black">Cliente</TableHead>
+                <TableHead className="text-black">Vendedor</TableHead>
+                <TableHead className="text-black">Pagamento</TableHead>
+                <TableHead className="text-black">Status</TableHead>
+                <TableHead className="text-right text-black">Total</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -196,7 +196,7 @@ export function SalesHistory({
                     const isExpanded = expandedSales.has(sale.id);
                     return (
                         <React.Fragment key={sale.id}>
-                             <TableRow className="cursor-pointer" onClick={() => toggleSaleExpansion(sale.id)}>
+                             <TableRow className="cursor-pointer text-xs border-b border-dashed border-gray-400/50 hover:bg-yellow-100/50" onClick={() => toggleSaleExpansion(sale.id)}>
                                 <TableCell>
                                     <Button variant="ghost" size="icon" className="h-8 w-8">
                                         {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
@@ -211,9 +211,9 @@ export function SalesHistory({
                                 <TableCell>
                                     <div className="flex items-center gap-2">
                                         <Badge className={cn({
-                                            'bg-green-100 text-green-800': sale.status === 'Pago',
-                                            'bg-yellow-100 text-yellow-800': sale.status === 'Pendente',
-                                            'bg-red-100 text-red-800': sale.status === 'Cancelado',
+                                            'bg-green-200 text-green-800': sale.status === 'Pago',
+                                            'bg-yellow-200 text-yellow-800': sale.status === 'Pendente',
+                                            'bg-red-200 text-red-800': sale.status === 'Cancelado',
                                         })}>{sale.status}</Badge>
                                         {sale.status === 'Pendente' && (
                                             <TooltipProvider>
