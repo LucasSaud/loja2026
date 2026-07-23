@@ -49,6 +49,7 @@ const menuItems: MenuItem[] = [
   { href: '/clientes', label: 'Clientes', icon: Users, grad: ['#818CF8', '#4F46E5'] },
   { href: '/funcionarios', label: 'Funcionários', icon: BookUser, grad: ['#7DD3FC', '#0284C7'] },
   { href: '/fornecedores', label: 'Fornecedores', icon: Truck, grad: ['#93C5FD', '#2563EB'] },
+  { href: '/caixa', label: 'Caixa', icon: Calculator, grad: ['#10B981', '#059669'] },
   { href: '/relatorios', label: 'Relatórios', icon: BarChart2, grad: ['#A5B4FC', '#4F46E5'] },
   { href: '/configuracoes', label: 'Configurações', icon: Settings, grad: ['#CBD5E1', '#475569'] },
 ];
